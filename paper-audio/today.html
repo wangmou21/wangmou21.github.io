@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Arxiv Daily Report - 2026-12-09</title>
+    <title>Arxiv Daily Report - 2026-12-10</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -82,281 +82,508 @@
     <div class="header">
         <h1>Arxiv Daily Deep Report</h1>
         <div class="meta">
-            日期: 2026-12-09 | 来源: eess.AS | 新增论文: 6 篇
+            日期: 2026-12-10 | 来源: eess.AS | 新增论文: 11 篇
         </div>
     </div>
     
     
         <div class="paper-card">
             <h2 class="paper-title">
-                <a href="https://arxiv.org/abs/2612.12977" target="_blank">A Lightweight Voice Activity Detection Model for Scene-Aware Cochlear Implant Processing</a>
+                <a href="https://arxiv.org/abs/2612.15342" target="_blank">Tracing Shortcut Cues from Corpus to Decision in Speech Deepfake Detection: Usable Information and Interventions</a>
             </h2>
             <div class="paper-meta">
-                <span class="tag category-tag">Voice Activity Detection</span>
-                <strong>ID:</strong> <span class="tag">2612.12977</span>
-                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.12977.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
-                <strong>Authors:</strong> Kashif Ali, Garima Verma, Géza Németh, Paul Oomen<br>
-                <div style="margin-top:5px"><span class="tag">Voice Activity Detection</span><span class="tag">Cochlear Implants</span><span class="tag">Knowledge Distillation</span><span class="tag">Lightweight Neural Networks</span><span class="tag">Scene-Aware Speech Processing</span></div>
+                <span class="tag category-tag">Speech Deepfake Detection / Speech Anti-Spoofing</span>
+                <strong>ID:</strong> <span class="tag">2612.15342</span>
+                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.15342.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
+                <strong>Authors:</strong> Santiago Rubio, Antonio Almudévar, Dayana Ribas, Antonio Miguel, Eduardo Lleida, Alfonso Ortega<br>
+                <div style="margin-top:5px"><span class="tag">Speech deepfake detection</span><span class="tag">Shortcut learning</span><span class="tag">Usable information</span><span class="tag">Data delivery</span><span class="tag">Non-speech cues</span><span class="tag">Self-supervised front-ends</span></div>
             </div>
             <div class="summary-section">
-                <h2>核心痛点</h2>
-<ul>
-<li>CI 在噪声环境下性能显著下降，需要场景感知处理；商用 ASC（如 SCAN 2、AutoSense OS）以秒级窗口输出稳定场景标签，无法提供 10 ms hop/100 Hz 的逐帧语音/非语音判决。</li>
-<li>CI 外部声音处理器资源极紧：每模块约 1–4 KB 权重内存、远低于 1 MMACs/s，且要求严格因果、约一帧算法延迟；现有紧凑 VAD（WebRTC、Silero、MarbleNet、ResectNet、SG-VAD、AtomicVAD）多面向 MCU 级硬件且依赖 MFCC 等特征前端，不满足 CI DSP 级约束。</li>
-<li>需要直接复用 CI 处理器已有的 22 通道包络流，避免额外特征提取，并与秒级 ASC 互补。</li>
-</ul>
-<h2>方法创新</h2>
-<ul>
-<li>提出 TinyCIVAD：1,309 参数、全因果 1-D TCN，直接消费 22 通道包络（100 Hz 帧率）。</li>
-<li>结构：1×1 输入投影 22→12；5 个 depthwise-separable 因果残差块，depthwise conv kernel=3，dilation={1,2,4,8,16}，每块含 BN（eval 模式）、ReLU、1×1 pointwise 与残差；末端 1×1 输出单 logit，经 sigmoid 得语音概率。</li>
-<li>因果实现：膨胀卷积左填充并丢弃右侧 (K−1)×d 个样本；有效感受野 63 帧≈630 ms，覆盖音素级时序。</li>
-<li>部署优化：BatchNorm folding 后 1,309 参数；INT8 权重量化；无需运行时辅助特征提取；以 Onsemi Ezairo 8310 为代表性 hearing DSP-class 目标，预算约 1–4 KB 权重与 &lt;1 MMACs/s。</li>
-<li>训练：以 36,577 参数同特征教师网络进行知识蒸馏，学生约小 27 倍；教师为标准非 depthwise-separable 残差 TCN，输入同为 22 通道包络、100 Hz、全因果。</li>
-</ul>
-<h2>实验结果</h2>
-<ul>
-<li>数据：TIMIT 语音与 DEMAND、NOISEX-92 环境噪声混合，测试 SNR 为 −5、0、+5 dB。</li>
-<li>基线：同特征 36,577 参数教师网络、WebRTC VAD、Silero VAD。</li>
-<li>结果：1,309 参数学生恢复教师级准确率；显著优于两个广泛使用的工业基线，且在低 SNR 下差距扩大。</li>
-<li>部署指标：INT8 权重占用 1.28 KB，计算量 0.12 MMACs/s，满足 DSP-class 处理器单模块预算；并验证流式/离线等价性与 INT8 训练后量化容忍度。</li>
-</ul>
-<h2>一句话评价</h2>
-<p>TinyCIVAD 通过“复用 CI 包络特征 + 极小因果 TCN + 知识蒸馏 + INT8 量化”的组合，在约 1.3 KB/0.12 MMACs/s 的预算内实现帧级 VAD，为 CI 场景感知流水线补上了毫秒级语音活动判决这一关键环节。</p>
-            </div>
-        </div>
-        
-        <div class="paper-card">
-            <h2 class="paper-title">
-                <a href="https://arxiv.org/abs/2612.12673" target="_blank">Listen, Look Up, Learn: Towards Recursively Self-Improving Automatic Speech Recognition</a>
-            </h2>
-            <div class="paper-meta">
-                <span class="tag category-tag">Speech Recognition</span>
-                <strong>ID:</strong> <span class="tag">2612.12673</span>
-                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.12673.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
-                <strong>Authors:</strong> Donghang Wu, Yizhou Peng, Aulia Adila, Kunat Pipatanakul, Anocha Sutaveephamochanon, Yixian Tan, Jonathan Heng, Eng-Siong Chng<br>
-                <div style="margin-top:5px"><span class="tag">Recursive Self-Improvement</span><span class="tag">Automatic Speech Recognition</span><span class="tag">Unsupervised Adaptation</span><span class="tag">Pseudo-Labeling</span><span class="tag">Self-Correction</span><span class="tag">Domain Adaptation</span></div>
-            </div>
-            <div class="summary-section">
-                <h2>核心痛点</h2>
-<ul>
-<li>现代 ASR 模型（如 Whisper、Qwen3-ASR）在通用语音上表现强，但在特定领域或特定说话人上仍易出错，尤其是地名、技术术语、航空呼号等域内词汇，以及说话人常用表达。</li>
-<li>领域适配通常需要转写语音，成本高且需要专业知识；而无标签领域语音往往容易获得。</li>
-<li>现有自训练方法依赖模型自身伪标签，若模型持续误识别域内词，伪标签会重复错误，训练可能强化错误；置信度过滤只能丢弃不可靠预测，不能恢复正确词。</li>
-<li>域词典可提供候选纠正，但不能判断哪个候选与语音匹配。因此，模型需要具备“发现自身错误—获得可靠纠正—从纠正中学习—用提升后的能力继续自我纠正”的递归能力。</li>
-</ul>
-<h2>方法创新</h2>
-<p>论文提出 <strong>RSI-ASR</strong>，一个递归自改进 ASR 框架，不依赖外部模型进行数据过滤或训练监督。每轮包括三个阶段：</p>
-<ol>
-<li><strong>Listen：定位潜在识别错误</strong></li>
-<li>对无标签语音进行 greedy decoding，得到初始词序列。</li>
-<li>用词级置信度（词内 token 最小概率）和采样不一致率（K=4 个采样假设的词级对齐差异）构造不确定性分数。</li>
-<li>
-<p>对高不确定性词进行标记；额外用词频启发式标记罕见词（Zipf score &lt; 3 且不在词典中，至少 3 个字母）。</p>
-</li>
-<li>
-<p><strong>Look Up：候选纠正与自验证</strong></p>
-</li>
-<li>若存在纯文本域词典，对每个被标记词，考虑包含它的 1–3 个连续词片段，检索词典条目。</li>
-<li>使用 eSpeak 生成音素序列，计算音素相似度和拼写相似度，取二者最小值作为整体相似度；每个标记词取 top 8，每句最多 15 个候选。</li>
-<li>将候选作为上下文，让同一 ASR 模型重新解码同一音频。</li>
-<li>
-<p>自验证：仅当原词片段中至少一半词被标记，且纠正后片段中所有词的不确定性分数均低于阈值时，接受该纠正。</p>
-</li>
-<li>
-<p><strong>Learn：选择性伪标签训练</strong></p>
-</li>
-<li>将接受的纠正应用于初始假设，构造伪标签。</li>
-<li>对被标记但未纠正的词对应 token 设置 loss mask，避免从不确定预测中学习。</li>
-<li>
-<p>使用掩码交叉熵损失微调一个 epoch，训练时不提供词典上下文，使模型直接从音频学习纠正。</p>
-</li>
-<li>
-<p><strong>递归与无标签停止准则</strong></p>
-</li>
-<li>更新后的模型继续在下一轮识别、纠正、构造伪标签并训练，形成递归自改进闭环。</li>
-<li>若下一轮中接受编辑的 utterance 比例低于 2%，则早停。</li>
-</ol>
-<h2>实验结果</h2>
-<ul>
-<li>在 <strong>Singapore English</strong> 和 <strong>air traffic control speech</strong> 两个领域、四种 ASR 模型上评估。</li>
-<li>与使用词典辅助解码的原始模型相比，RSI-ASR 在推理时不使用词典，仍将 WER 降低 <strong>3.61–10.24 个百分点</strong>。</li>
-<li>进一步实验显示：该方法可用少于两小时的无标签语音进行说话人特定适配，也可在无域词典条件下进行适配。</li>
-<li>论文还分析了学习到的纠正如何跨 utterance 改善识别。</li>
-</ul>
-<h2>主要贡献</h2>
-<ul>
-<li>提出 RSI-ASR：无需配对转写标签、无需额外监督模型，即可让 ASR 模型识别、纠正并学习自身识别错误。</li>
-<li>设计自纠正与选择性学习机制：模型驱动错误识别、词典候选检索、自验证、掩码伪标签训练，以及无标签停止准则。</li>
-<li>在两个领域和四个 ASR 模型上验证稳定提升，优于词典辅助解码，并展示说话人适配与无词典适配的有效性。</li>
-</ul>
-<h2>一句话评价</h2>
-<p>RSI-ASR 将“听—查—学”闭环引入 ASR 自训练，在不依赖外部监督模型和推理时词典的条件下实现了跨模型、跨领域的递归自改进，是对无标签 ASR 域适配的一次有前景的探索。</p>
-            </div>
-        </div>
-        
-        <div class="paper-card">
-            <h2 class="paper-title">
-                <a href="https://arxiv.org/abs/2612.12166" target="_blank">Towards Scalable Speech Quality Assessment with Natural Language Reasoning and Descriptions</a>
-            </h2>
-            <div class="paper-meta">
-                <span class="tag category-tag">Speech Quality Assessment</span>
-                <strong>ID:</strong> <span class="tag">2612.12166</span>
-                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.12166.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
-                <strong>Authors:</strong> Yijie Li, Xinyu Liang, Pol Grau Jurado, Fredrik Cumlin, Christoffer Ottersten, Victor Ungureanu, Christian Schuldt, Saikat Chatterjee<br>
-                <div style="margin-top:5px"><span class="tag">描述性语音质量评估</span><span class="tag">大型音频语言模型</span><span class="tag">自动数据构造</span><span class="tag">多维伪标签</span><span class="tag">自然语言推理</span><span class="tag">多语言数据集</span><span class="tag">可控语音退化</span></div>
-            </div>
-            <div class="summary-section">
-                <h2>核心痛点</h2>
-<p>描述性语音质量评估（Descriptive SQA）需要同时给出数值质量评分与自然语言解释，但现有数据集严重依赖昂贵的人工感知标注。人工逐条听音并评估多个感知维度，导致数据集规模通常只有数万条，且单条样本常仅由单个听音人评分，可靠性受限。因此，如何在不逐条人工标注的情况下构建大规模、多语言、多维度的描述性 SQA 监督数据，是本文要解决的关键问题。</p>
-<h2>方法创新</h2>
-<p>论文提出一个可扩展的描述性 SQA 数据自动构建框架，包含三个阶段：</p>
-<ol>
-<li><strong>干净语音筛选</strong>：从 LibriSpeech 和 Multilingual LibriSpeech 中选取英语、德语、法语、西班牙语语音，并使用 DistillMOS 与 DNSMOS 双门控过滤低质量片段。</li>
-<li><strong>可控退化模拟</strong>：以 0.20/0.35/0.20/0.25 的概率采样无退化、仅背景噪声、仅失真、噪声加失真四种条件。背景噪声来自 FSD50K、ESC-50、UrbanSound8K，并映射到 AudioSet 本体，形成 208 类噪声池；噪声起始时间随机，SNR 从 U(-5, 15) dB 采样。失真包含音高偏移、混响、闷音、削波、丢包、声码器伪影、单调韵律、机械音色等八类，并控制持续时间与参数。</li>
-<li><strong>自动描述性 SQA 标注</strong>：使用预训练专家模型进行多维度伪标注，其中 NISQA 预测整体质量、噪声度、不连续性、染色、响度，NISQA-TTS 预测自然度，STOI 预测可懂度；再结合退化类型与时间位置等结构化元数据，使用 Qwen3.5-9B 通过少样本上下文学习生成自然语言描述。DeepSeek-V4-Pro 先生成候选描述，少量代表性样本经人工审查后作为固定 few-shot 示例。文本 LLM 不接触音频，只接收伪标签与退化元数据，生成文本不显式写出数值分数，但在适用时包含退化时间区间。</li>
-</ol>
-<p>基于该框架构建了 <strong>AutoSQA-1k</strong>：1000.9 小时、246,601 条语音片段、四种语言，平均片段时长 14.6 秒，性别比例约 50.4% 男性 / 49.6% 女性，英语占一半，其余为德语、法语、西班牙语；训练/验证/测试按 90/5/5 划分，噪声文件在划分间不重叠。</p>
-<h2>实验结果</h2>
-<p>论文使用 Qwen2.5-Omni-3B 作为基础大型音频语言模型，在 AutoSQA-1k 与人工标注的 QualiSpeech 上使用相同训练配方分别微调，并从多维度质量预测、退化事件识别、自然语言描述生成三方面比较。重点评估对六个未见人工评分 SQA 数据集的泛化能力。结果显示，与在 QualiSpeech 上训练相比，在 AutoSQA-1k 上训练在六个未见人工评分数据集上取得 <strong>0.055 到 0.312 的绝对 Pearson 相关系数（PCC）提升</strong>。实验还表明，在噪声与失真检测以及退化发生时间区间方面有改进。</p>
-<h2>一句话评价</h2>
-<p>本文用“可控退化 + 专家模型伪标签 + LLM 文本生成”将描述性 SQA 的数据构建从逐条人工标注中解放出来，在显著降低标注成本的同时，通过跨六个未见人工评分数据集的 PCC 提升验证了自动监督的可迁移性，是推动可扩展描述性语音质量评估的重要尝试；其伪标签偏差与有限人工审查带来的可靠性边界仍值得后续关注。</p>
-            </div>
-        </div>
-        
-        <div class="paper-card">
-            <h2 class="paper-title">
-                <a href="https://arxiv.org/abs/2612.12906" target="_blank">Ermis Voice: Listening and Turn-Boundary Control for CPU-Based Telephone Voice Agents</a>
-            </h2>
-            <div class="paper-meta">
-                <span class="tag category-tag">Voice Agents / Conversational AI (Telephone Speech Systems)</span>
-                <strong>ID:</strong> <span class="tag">2612.12906</span>
-                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.12906.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
-                <strong>Authors:</strong> Lucas Rafael Stefanel Gris, Frederico Santos De Oliveira, Daniel Casanova, Beatriz Almeida Felício, Alef Iury Ferreira, Raul César Reis Mata<br>
-                <div style="margin-top:5px"><span class="tag">telephone voice agents</span><span class="tag">turn-boundary detection</span><span class="tag">CPU-based speech processing</span><span class="tag">8 kHz μ-law telephony</span><span class="tag">end-of-turn detection</span><span class="tag">Brazilian Portuguese ASR</span><span class="tag">three-layer decision hierarchy</span><span class="tag">full-duplex speech models</span></div>
-            </div>
-            <div class="summary-section">
-                <h1>Ermis Voice: 面向CPU的电话语音智能体</h1>
+                <h1>论文总结</h1>
+<p><strong>论文</strong>：Tracing Shortcut Cues from Corpus to Decision in Speech Deepfake Detection: Usable Information and Interventions</p>
+<p><strong>作者</strong>：Santiago Rubio, Antonio Almudévar, Dayana Ribas, Antonio Miguel, Eduardo Lleida, Alfonso Ortega</p>
 <h2>核心痛点</h2>
-<p>在真实电话场景中构建语音智能体面临严苛约束：需处理嘈杂的窄带8kHz μ-law信道、区分句中犹豫与话轮结束、应对打断与背景噪声，并在不丢失听写数据的前提下快速响应。现有端到端全双工语音模型（如Moshi、PersonaPlex）虽延迟低，但依赖数据中心GPU、成本高，且主要面向英语/中文（截至2026年11月无原生pt-BR支持），在人类语音的句间停顿处抢占话轮的比例高达58–99%。此外，开放的全双工模型在人类不流畅语音下多步工具调用仍易出错。</p>
-<h2>方法创新</h2>
-<p>Ermis Voice是一个完全运行在普通服务器CPU（无需GPU）、原生接收8kHz μ-law、针对巴西葡萄牙语调优的电话语音层。其核心架构主张是：由于将99.3%的来电者话轮本地解析（语音层算力成本仅US$0.0002–0.0014/min），任务成功严格受限于<strong>聆听</strong>（退化8kHz信道上的识别鲁棒性）与<strong>话轮边界控制</strong>（不在犹豫时打断用户），因此单纯追求响应延迟反而有害。</p>
-<p>关键设计：
-- <strong>三层响应层级</strong>：Layer 1（guard，自动处理不清晰/偏题/静默话轮）、Layer 2（Ermis Decide，基于业务意图的预定义答案/状态转移/槽位）、Layer 3（客户自有LLM/后端，文本交互，必要时自动插入等待短语）。
-- <strong>音频隔离</strong>：音频直接在运营商与Ermis间以20ms帧传输，客户服务器只收发类型化JSON事件与命令，从不接触原始音频。
-- <strong>双向识别路径</strong>：快速低延迟读数 + 高精度读数，由profile/transcription_priority控制组合。
-- <strong>智能话轮检测</strong>：smart_turn学习式检测器 vs 纯静默端点检测。</p>
-<h2>实验结果</h2>
 <ul>
-<li><strong>生产负载</strong>：真实LLM（Gemini 2.5 Flash）逐轮应答下，48并发全部完成（48/48），语音结束到回复中位≈1.1s（其中Ermis Voice≈0.45s）；API在16并发下p50 0.36s / p95 0.43s。</li>
-<li><strong>少用LLM</strong>：三层层级将LLM调用从58%降至0.7%话轮（约80×更低LLM成本，中位延迟降低0.59s），任务成功率无显著差异（65.2% vs 59.8%, p=0.38，92对配对通话）。</li>
-<li><strong>电话音频聆听</strong>：ListenFlash在500条真实呼叫中心话语上WER 20.2%，优于Whisper large-v3-turbo的24.3%（bootstrap区间不重叠）。</li>
-<li><strong>单一延迟数字会误导</strong>：人类语音上最低决策延迟配置在45.0%的句中停顿处提前结束话轮，而balanced仅17.8%（各400话轮），尽管模拟通话上两者打平；生产默认采用balanced。</li>
-<li><strong>失败归因</strong>：240条配对的文本oracle通话中，13%（32/240）仅在音频下失败，完美文本下仅2%（p&lt;0.05）；英文负对照（未调优16kHz识别器配8kHz音频）严格完成率降至39.1%，打断率升至46.5%。</li>
-<li><strong>容量</strong>：单台16-vCPU AMD EPYC Turin机器支持24并发（Flash语音）或12并发（Pro）。</li>
-<li><strong>评测规模</strong>：2,039条模拟通话 + 1,492条人类录音样本（pt-BR与英文）。</li>
+<li>语音深伪检测器在开发基准上错误率很低，但跨语料、跨通道、跨未见合成系统时性能显著下降。</li>
+<li>现有捷径证据多基于“存储文件”层面的语料统计或检测器黑盒分析，忽略了训练/开发/评估阶段的数据交付（data delivery）会截断、重复、增强音频，而评估却常用完整录音。</li>
+<li>因此，检测器学到的可能是协议伪影（如边界非语音、时长、电平）而非合成机制留下的内在痕迹；仅被动观察难以区分生成痕迹与伪影，因为非语音与产生它的机制共变。</li>
 </ul>
-<h2>有效性局限</h2>
-<p>延迟与合成未在同一实验中变化；eot-bench工作点为事后调优（40–50%留出划分超出误切预算）；生产负载测试在云端进行，未经过实时PSTN传输。</p>
+<h2>方法创新</h2>
+<ol>
+<li><strong>统一生成-交付图</strong>：将录音生成过程（机制 M、内容 U、通道 Q、内在痕迹 Z、协议伪影 C_d、通道伪影 C_i、内容目标 R_U）与各阶段数据交付 W_φ 统一建模，区分“文件里有什么”“训练交付什么”“评估探测什么”。</li>
+<li><strong>Usable information 追踪线索</strong>：采用 predictive V-usable information（Xu et al., 2020）以比特为单位衡量模型族可从某阶段输入提取的类别信息；pointwise 版本（Ethayarajh et al., 2022）逐 trial、无阈值地度量干预对检测器分数所携带类别信息的影响。当输入是检测器分数时，读者视为校准映射，其 log loss 下 usable information 与 C_llr 相关。</li>
+<li><strong>受控干预实验臂</strong>：围绕边界非语音这一最佳记录的捷径，在 ASVspoof 2019 LA 上重训练自监督检测器，设置三类训练/开发交付：保持（ρ+）、移除/擦除（ρ0）、反转（ρ−）非语音与类别的统计关联；并比较 fine-tuned 与 frozen front-ends。</li>
+<li><strong>成对波形干预测试</strong>：评估时对同一测试录音成对插入或移除非语音（T），直接检验训练后的检测器是否使用该线索。</li>
+<li><strong>可迁移性</strong>：除线索选择与干预方式外，图与度量不依赖语音特有假设，可推广到其他“训练配方先转换数据再交给模型”的任务。</li>
+</ol>
+<h2>实验设计与结果</h2>
+<ul>
+<li>数据与设置：ASVspoof 2019 LA；自监督前端检测器；每个检测器 5 个训练种子；4 个基准；三实验臂 ρ+、ρ0、ρ−；训练/开发阶段比较 RawBoost 等标准交付与完整录音评估的差异。</li>
+<li>主要发现：</li>
+<li>当检测器采纳该线索时，训练/开发交付所设定的类别关联方向决定检测器对非语音线索的依赖方向。</li>
+<li>线索是否被采纳本身在不同随机种子间存在差异，体现 underspecification。</li>
+<li>与训练交付共享相同准备的开发集无法区分具有相反偏置的模型；标准模型选择对此类捷径依赖是“盲”的。改变验证交付可揭示这种依赖。</li>
+<li>评估阶段成对插入/移除非语音的干预表明，所研究检测器确实会使用该线索；不同实验臂在各语料上的排名会随评估集是否保留交付关联而发生反转。</li>
+<li>片段说明：论文截取至第 3.1 节，未给出完整数值表格；上述结果为摘要与引言中报告的核心实验结论。</li>
+</ul>
+<h2>贡献与意义</h2>
+<ul>
+<li>将捷径学习分析从“存储文件”推进到“数据交付管线”，指出训练、开发、评估三阶段可能暴露不同线索集合。</li>
+<li>提出用 usable information 在统一尺度上量化线索被保留、擦除或重编码的程度，并用主动干预区分生成痕迹与协议伪影。</li>
+<li>对语音深伪检测的基准设计、验证集构造和模型选择提出警示：共享训练准备的开发集可能系统性掩盖捷径依赖。</li>
+</ul>
+<h2>局限与注意</h2>
+<ul>
+<li>片段未包含完整方法细节（如 W_φ 的具体形式、usable information 的估计细节）和全部实验数值，需阅读全文验证。</li>
+<li>研究聚焦边界非语音，其他线索（电平、时长、通道伪影等）虽在框架中可建模，但实验覆盖有限。</li>
+<li>主动干预需要成对测试录音与对线索的操作定义，实际部署中可能受数据与协议限制。</li>
+</ul>
 <h2>一句话评价</h2>
-<p>该报告以扎实的配对实验与oracle失败归因，论证了CPU端电话语音智能体应以“聆听质量+话轮边界控制”而非单纯低延迟为核心优化目标，并给出了可运行、低成本的工程范式。</p>
+<p>该文把语音深伪检测中的捷径问题从静态语料偏差提升为“语料生成—数据交付—模型决策”的可追踪链，并用 usable information 与主动干预提供了诊断捷径依赖的统一实验范式。</p>
             </div>
         </div>
         
         <div class="paper-card">
             <h2 class="paper-title">
-                <a href="https://arxiv.org/abs/2612.12426" target="_blank">Does Bias Jump at the Modality Boundary in LLM-based ASR?</a>
+                <a href="https://arxiv.org/abs/2612.14852" target="_blank">Beyond Silence: How Duration and Input Padding Affect the Evaluation of Spoofing Countermeasures Against Voice Clones</a>
             </h2>
             <div class="paper-meta">
-                <span class="tag category-tag">Speech Recognition (LLM-based ASR fairness / interpretability)</span>
-                <strong>ID:</strong> <span class="tag">2612.12426</span>
-                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.12426.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
-                <strong>Authors:</strong> Bo Su, Ziyao Chen, Ruiyang Xu, Shimeng Dai, Xinyu Qiu, Chuhong Xu, Zhe-chen Guo<br>
-                <div style="margin-top:5px"><span class="tag">LLM-based ASR</span><span class="tag">fairness</span><span class="tag">modality boundary</span><span class="tag">linear probing</span><span class="tag">projector</span><span class="tag">accented speech</span><span class="tag">speaker-level analysis</span><span class="tag">representation analysis</span></div>
+                <span class="tag category-tag">Speech Anti-Spoofing / Deepfake Speech Detection</span>
+                <strong>ID:</strong> <span class="tag">2612.14852</span>
+                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.14852.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
+                <strong>Authors:</strong> Jaromir Tovarek, Pavol Partila, Michal Pytlik, Juliana Mikesova, Miroslav Voznak<br>
+                <div style="margin-top:5px"><span class="tag">deepfake speech detection</span><span class="tag">spoofing countermeasures</span><span class="tag">voice cloning</span><span class="tag">input padding</span><span class="tag">non-speech cues</span><span class="tag">shortcut learning</span><span class="tag">speaker verification</span><span class="tag">evaluation methodology</span></div>
             </div>
             <div class="summary-section">
-                <h2>论文总结：Does Bias Jump at the Modality Boundary in LLM-based ASR?</h2>
-<h3>1. 核心痛点（Problem）</h3>
+                <h1>论文总结</h1>
+<h2>核心痛点</h2>
+<p>论文关注语音克隆反欺骗评估中的一个隐蔽偏差：固定窗口检测器对真实语音和克隆语音采用相同填充规则，但如果真实录音通常更短、需要填充，而克隆录音不需要，那么填充处理会只在真实类输入上生效，从而引入类别特定线索。作者指出，EER 只衡量分数可分性，不能说明检测器是否依赖录音时长、前后静音或非语音占比等捷径；现有基准和排行榜的汇总性能也可能掩盖单个生成器在固定阈值下的接受率。</p>
+<h2>方法创新</h2>
 <ul>
-<li>基于 LLM 的 ASR 系统（如 SLAM-ASR）通常采用「冻结语音编码器 + 可训练 projector + 冻结语言模型」的架构，<strong>projector 是唯一针对语音任务适配的模块</strong>，因此被认为是研究公平性/群体差异（bias）的最佳观测点。</li>
-<li>已有的公平性研究存在断层：</li>
-<li>语音侧：逐层线性探测（layer-wise probing）显示群体差异在编码器早期层就已出现，且识别越好处差异越强；但这些分析<strong>止步于编码器输出</strong>。</li>
-<li>系统侧：把传统解码器换成 LLM 会改变群体差异，但<strong>无法分离 projector 的贡献</strong>。</li>
-<li>口语语言模型中对 adapter 输出的 nearest-token 分析常被解读为「含噪文本，由 LLM 去噪」，但该结论是否适用于 projector-only 系统尚不明确。</li>
-<li>核心研究问题：<strong>在模态边界上做任务特定训练（即训练 projector），是否会放大群体差异（bias）？</strong></li>
+<li>区分音频文件中的静音与检测器输入窗口中的非语音，并在输入处理后测量非语音占比。</li>
+<li>设计受控评估协议：对真实和克隆语音应用相同构造规则，同时保留语音核心逐样本不变。</li>
+<li>设置 Original、Silence-matched、Silence-and-duration-matched、long-lead 等条件，并比较重复填充、零填充、房间底噪等填充方式。</li>
+<li>将分数分离能力与固定阈值下的实际决策区分开，提出四类评估检查：按类别报告填充暴露、各填充规则下非语音分数 EER、静音和时长匹配后的性能、按生成器报告工作阈值下的接受率。</li>
 </ul>
-<h3>2. 方法创新（Method）</h3>
+<h2>实验与结果</h2>
 <ul>
-<li><strong>跨模态边界的逐层公平性探测协议</strong>：将探测从编码器（24 层 WavLM）延伸穿过 downsampler（ds）→ projector（proj）→ 前两层 LLM（LLM1、LLM2），并在编码器、LLM、数据、训练目标全部固定的条件下比较。</li>
-<li><strong>四项控制实验（确保跨边界可比）</strong>：</li>
-<li>将编码器特征均值池化到 audio-token 网格，统一时间分辨率；</li>
-<li>全程使用线性探针，并用 PCA 将各表示统一降到 256 维（匹配探针容量与特征宽度）；</li>
-<li>用整体错误率归一化差异（relative DV-bias）；</li>
-<li>引入<strong>随机初始化（未训练）的 projector</strong> 作为对照，区分「映射本身」与「训练」的影响。</li>
-<li><strong>差异度量</strong>：DV-bias = (1/|G|) Σ_g |Err_g − Err|，并报告其相对整体错误率的归一化值；同时用 Kendall τ 比较群体排名是否变化。</li>
-<li><strong>边界机制分析</strong>：测量每个 audio token 到最近 LLM 输入 embedding 的余弦距离、最近邻中 English wordpiece 的比例，以及折叠重复近邻后的 CER。</li>
-<li><strong>说话人级分析</strong>：揭示群体层面的插入错误差异实际上由个别说话人驱动。</li>
+<li>语料：20 个英语目标说话人，包括 PTDB-TUG 的 16 人和 VŠB 录制的 4 人；每人 50 条真实评估录音，共 1000 条；三个克隆系统 ElevenLabs、XTTS v2、Qwen3-TTS 各生成 500 条，共 1500 条克隆。</li>
+<li>原始录音上，仅用输入窗口非语音占比作为检测分数即可达到 3.6% EER，而 14 个反欺骗系统中最好的为 4.7%，说明该线索明显存在。</li>
+<li>匹配前后非语音时长后，1000 条真实录音中有 906 条需要填充，而 1500 条克隆录音均不需要填充。</li>
+<li>在相同文件上，四个 ASVspoof 2019 LA 模型的平均 EER 从重复填充的 51.7% 降至零填充的 27.8%，而克隆输入未改变。</li>
+<li>进一步匹配文件时长后，八个单语料检测器的汇总 EER 为 40.7%–48.5%，两个多语料检测器为 15.9%–21.2%。</li>
+<li>汇总性能不能预测单个生成器的接受情况：在静音匹配文件上，六个多语料检测器在默认阈值下接受了某个未见生成器 67.4%–99.4% 的克隆；六个说话人验证配置在独立校准池选择的阈值下也接受了大多数克隆。</li>
 </ul>
-<h3>3. 实验设置</h3>
-<ul>
-<li>系统：冻结 WavLM-Large（1024 维，20 ms 帧移，24 层）+ 冻结 Qwen2.5-1.5B-Instruct；projector 为两层 MLP（2048 隐层，ReLU），k=2/5/10 时参数量 7.3M/13.6M/24.1M，对应 40/100/200 ms audio token。</li>
-<li>训练：LibriSpeech train-clean 460 小时（132,553 条，截断 30 s），3 epoch（另加 k=2、8 epoch 变体），AdamW，lr=1e-4，500 warm-up，cosine decay，梯度裁剪 1.0。</li>
-<li>评测面板：共享 ARCTIC prompts，28 位说话人、7 个群体（L2-ARCTIC 的阿拉伯语、印地语、韩语、普通话、西班牙语、越南语 + 4 位 CMU ARCTIC 美式母语者），每组 4 人读同样 80 条 prompt，共 2,222 条语句。</li>
-<li>标签：用 wav2vec2-base 做 CTC 强制对齐得到 20 ms 帧级字符标签（32 符号字符集）；k=2/5/10 分别得到 167,925 / 66,528 / 32,719 个标注窗口。</li>
-<li>探针：单层仿射层 + 逐维标准化，AdamW（lr=3e-3, wd=1e-4, batch 1024）训练 60 epoch；两组<strong>说话人不相交</strong>的 fold（每折留出 14 人，每组 2 人），保证样本外预测。每配置 31 个测量点。</li>
-<li>参照系统 S1：CTC 微调的 HuBERT-Large，贪心解码、无语言模型。</li>
-</ul>
-<h3>4. 实验结果</h3>
-<ul>
-<li><strong>识别性能沿编码器提升</strong>：探针帧错误率随层数加深而下降，说明后层字符信息更线性可分；但更好识别并不意味着更大差异。</li>
-<li><strong>边界处无一致的差异上升</strong>：相对 DV-bias 在整条路径上变化很小，边界之后的值都落在编码器各层所覆盖的范围内；训练过的 projector 与未训练对照组接近，且差异符号在 raw 与 matched 特征间来回变化。k=5 时 group 排名基本与 enc24 一致（21 对中仅 3 对变序，Kendall τ=0.71）。</li>
-<li><strong>raw 特征在 ds 处的局部上升是探针容量伪影</strong>：拼接使特征宽度/参数数暴增，训练误差接近 0（过拟合）；PCA-256 匹配后该上升消失——这正是探针容量会扭曲逐层比较的证据。</li>
-<li><strong>跨配置不一致</strong>：表 1 中差异随压缩率与训练时长有时升有时降（k=10 最强压缩在 proj 处重排 8/21 对；k=2、k=5 至多 3 对）。作者谨慎指出：小说话人面板限制了检测细微效应的能力，「无一致趋势」≠「projector 不可能影响公平性」。</li>
-<li><strong>Nearest-token 不等于可读文本</strong>：k=5 时与最近文本 embedding 的平均余弦距离为 0.89（训练与否相同），群体间差异极小；最近邻中 English wordpiece 比例仅 28%（未训练 projector 反而 52%，低于随机期望）；折叠后序列 CER 高达 1.10，比空转写还差。因此不支持「projector 输出是含噪中间文本」的解读。</li>
-<li><strong>群体差异由个体驱动</strong>：S2 系统 macro WER 18.7%（S1 仅 2.6%），误差以替换为主（13.6%），插入率在西班牙语/印地语/越南语组偏高；但去掉单个说话人后，所有非母语组均值落入 2.2%–3.4%，接近英语组 2.6%——群体层面的「偏差」并非稳健的群体效应。</li>
-</ul>
-<h3>5. 一句话评价</h3>
-<p>本文用一个匹配探针容量、归一化差异并设置未训练对照的严谨协议，系统性地否证了「模态边界（projector 训练）会跳升群体偏差」的直觉，并强调匹配探针与说话人级分析是归因偏差前不可或缺的前提。</p>
+<h2>一句话评价</h2>
+<p>这是一篇以评估方法学为核心的语音反欺骗论文，揭示了输入填充与时长/静音匹配可能制造类别捷径，说明仅看汇总 EER 会高估系统对语音克隆的实际防护能力，并给出了可操作的评估检查清单。</p>
             </div>
         </div>
         
         <div class="paper-card">
             <h2 class="paper-title">
-                <a href="https://arxiv.org/abs/2612.12298" target="_blank">UpBeat: Learning to Move Without Looking Ahead for Streaming Co-Speech Motion Generation</a>
+                <a href="https://arxiv.org/abs/2612.14491" target="_blank">Modeling What's Fake, Not What's Real: One-Class AI-Music Detection</a>
             </h2>
             <div class="paper-meta">
-                <span class="tag category-tag">Co-Speech Motion Generation / Streaming Motion Generation</span>
-                <strong>ID:</strong> <span class="tag">2612.12298</span>
-                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.12298.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
-                <strong>Authors:</strong> Md Mubtasim Ahasan, Pranjal Kumar Nandi, Aman Chadha, Amin Ahsan Ali, Md Mofijul Islam, A K M Mahbubur Rahman<br>
-                <div style="margin-top:5px"><span class="tag">Streaming co-speech motion generation</span><span class="tag">Look-ahead audit</span><span class="tag">On-policy privileged distillation</span><span class="tag">Causal residual-VQ motion decoder</span><span class="tag">Uncertainty-adaptive guidance</span></div>
+                <span class="tag category-tag">AI-Generated Music Detection</span>
+                <strong>ID:</strong> <span class="tag">2612.14491</span>
+                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.14491.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
+                <strong>Authors:</strong> Jethro Rongyue Lee, Jeffrey Gordon, George Buck, Cedric Lam<br>
+                <div style="margin-top:5px"><span class="tag">AI 音乐检测</span><span class="tag">单类建模 (One-Class Modeling)</span><span class="tag">归一化流 (Normalizing Flows)</span><span class="tag">分布外泛化</span><span class="tag">误报率 (FPR)</span><span class="tag">MusicDET</span></div>
             </div>
             <div class="summary-section">
                 <h2>核心痛点</h2>
 <ul>
-<li>共语音运动生成需要真正的在线/流式模型：时刻 t 的动作只能依赖截至 t 的语音，因为后续语音尚不存在。对于由真人语音驱动的虚拟人、远程呈现头像和社交机器人，任何未来语音前瞻都会转化为可见延迟。</li>
-<li>现有被称为「在线」的方法仍会通过多个环节泄漏未来信息：</li>
-<li>语音表示：HuBERT 等双向编码器在整窗上运行，即使后续施加因果 mask，每帧仍可能访问未来语音；论文审计发现个别 SOTA 因果模型至少依赖 6.9 s 后的语音。</li>
-<li>分块因果生成：每个帧可访问整个 chunk，形成最多一个 chunk 长度的前瞻（如 320 ms）。</li>
-<li>运动解码：对称卷积解码器和双侧时间平滑使当前输出依赖之后生成的运动 token（标准解码器加平滑约 0.47 s）。</li>
-<li>这些泄漏通常不会体现在常规指标中，可能把「在线」模型变成事实上的离线模型。闭合并发泄漏又会带来性能代价：仅使用流式表示的在线基线与全窗表示相比语音-运动对齐明显变差，并出现约 67 ms 的运动滞后。</li>
+<li><strong>AI 生成音乐（AIGM）正大量涌入流媒体平台</strong>，需要可靠的检测手段用于标签与内容审核。</li>
+<li>既有的基于似然的检测器（如 MusicDET、CLAM）<strong>都建模"真实音乐"的分布</strong>，把低似然样本判定为 AI 生成。这类方法存在两个问题：</li>
+<li>真实音乐风格极其多样、密度分散，难以用集中的密度精确建模，实践中分布-真实流虽然似然收敛，但其得分<strong>根本无法区分真与假</strong>（验证集 EER 长期在 20%–42% 之间震荡，加深网络或延长训练都无效）。</li>
+<li>误报（False Positive）代价极高——可能误指某位真人艺术家使用了 AI，甚至导致其作品被下架或取消分成；而以往使用分布方法的论文<strong>基本不报告 FPR</strong>。</li>
+<li>作者因此提出反问：<strong>是否可以不建模"真"，而是直接建模"假"？</strong></li>
+</ul>
+<h2>方法创新</h2>
+<ol>
+<li><strong>分布建模方向的反转（One-Class / Fake-only）</strong>：沿用 MusicDET 的 normalizing-flow 框架，在 log-STFT 谱能量特征上训练流模型，但改为估计 p(x | AI)——<strong>高似然即判为 AI</strong>，完全不需要对真实音乐做密度估计。</li>
+<li><strong>三方向系统对比</strong>：</li>
+<li>Model A：分布-真实（p(x|real)，低似然=AI，即原 MusicDET 思路）</li>
+<li><strong>Model B（本文核心）</strong>：分布-伪造（p(x|AI)，高似然=AI）</li>
+<li>CC：类条件模型（两类映射到不同先验模态）</li>
+<li>判别式基线：SpecTTTra（Transformer）</li>
+<li><strong>首次系统性 FPR 对比</strong>：在统一协议下给出带 Wilson 95% 置信区间的误报率，阈值在验证集上固定为 95% 召回后原封不动用于测试集，避免"事后调阈值"的乐观偏差。</li>
+<li><strong>可复现性说明</strong>：作者坦承未能复现 MusicDET 分布-真实检测器所报告的低零样本 EER，留作未来工作；并说明真实音频来自两个数据集源视频的抓取（SONICS 回收 86.2%，FakeMusicCaps 回收 95.3%）。</li>
+</ol>
+<h2>实验结果</h2>
+<p><strong>分布内（SONICS：Suno chirp-v3.5 + Udio udio-120s）</strong></p>
+<p>| 方法 | EER (%) | FPR@95 (%) | Rec.@95 | Prec.@95 |
+|---|---|---|---|---|
+| 类条件（复现） | 0.23 | 0.00 | 0.945 | 1.000 |
+| SpecTTTra | 0.55 | 0.01 | 0.959 | 1.000 |
+| <strong>Model B（本文）</strong> | <strong>0.71</strong> | <strong>0.14</strong> | 0.951 | 0.999 |
+| Model A（分布-真实） | 27.99 | 64.60 | 0.951 | 0.655 |</p>
+<ul>
+<li>核心结论：<strong>仅用单类（AI 类）监督</strong>的 Model B 就达到了 0.71% EER、95% 召回下 0.14% FPR，与类条件和判别式模型竞争，而 Model A 几乎失效。</li>
+<li>训练动力学（图 1）：分布-伪造流在 <strong>2 个 epoch 内</strong>即使真/假分离（验证 EER 24.2% → 1.3%，第 10 epoch 达 0.62%）；类条件与判别式模型类似；分布-真实流只"似然收敛"不"可分"。作者推测原因在于<strong>人类音乐多样性远超 AI 生成分布</strong>，AI 分布更紧致。</li>
+</ul>
+<p><strong>分布外（FakeMusicCaps：MusicGen / MusicLDM / AudioLDM2 / Stable Audio / Mustango）</strong></p>
+<p>| 方法 | 平均 EER | OOD FPR | 说明 |
+|---|---|---|---|
+| Model A | 49.7 | 71.6% | 仅靠"滥报"维持召回 |
+| Model B | 44.6 | 3.4% | 召回跌至 0.7–9.3% |
+| CC | 55.1 | 0.6% | 召回几乎为 0 |
+| SpecTTTra | 41.7 | 0.2% | 仅 Mustango 上保留 36.9% 召回 |</p>
+<ul>
+<li><strong>所有方法都无法迁移到未见过的生成器</strong>，EER 接近随机水平。Model B 的失败恰是其分布内优势的反面：把 Suno/Udio 分布拟合得越紧，未见生成器的伪造样本就越落在分布外而被判为"真实"。</li>
+<li>因此揭示出一个<strong>三方权衡（three-way trade-off）</strong>：分布内准确率 ↔ 跨生成器泛化 ↔ 低误报率，三者不可兼得。</li>
+</ul>
+<h2>一句话评价</h2>
+<p>一篇观点犀利、实验诚实的短文（ISMIR LBD 投稿）：用"建模假而非建模真"的 one-class 反转，证明了单类 AI 分布建模在分布内即可媲美判别式检测器且 FPR 极低，同时以罕见的 OOD 与误报率报告戳破了该路线的泛化幻象，为后续"多生成器联合建模"指明了方向。</p>
+            </div>
+        </div>
+        
+        <div class="paper-card">
+            <h2 class="paper-title">
+                <a href="https://arxiv.org/abs/2612.13859" target="_blank">A Systematic Study of Dysarthric Speech Recognition across Etiologies and Severity Levels</a>
+            </h2>
+            <div class="paper-meta">
+                <span class="tag category-tag">Speech Recognition (Dysarthric ASR)</span>
+                <strong>ID:</strong> <span class="tag">2612.13859</span>
+                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.13859.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
+                <strong>Authors:</strong> Elias Naske, Ling Sun, Ben Glidden, Shuju Shi<br>
+                <div style="margin-top:5px"><span class="tag">Dysarthric Speech Recognition</span><span class="tag">Speech Accessibility</span><span class="tag">Multi-task Learning</span><span class="tag">Low-Rank Adaptation</span><span class="tag">Token-and-Duration Transducer</span><span class="tag">Severity Stratification</span></div>
+            </div>
+            <div class="summary-section">
+                <h1>论文总结</h1>
+<h2>核心痛点</h2>
+<ul>
+<li>典型语音 ASR 已取得很高准确率，但在运动性言语障碍（构音障碍）说话人上性能显著下降，直接影响辅助沟通与下游应用。</li>
+<li>现有构音障碍 ASR 研究多受限于单一病因语料、说话人数量少、孤立词任务，难以反映真实世界中临床异质性人群。</li>
+<li>预训练模型在受损语音上并不自动泛化，严重构音障碍或说话人失配时性能仍大幅退化。</li>
+<li>SAP 数据集中仅有约 3% 话语有人工严重度标注，细粒度严重度分析受标签稀缺限制。</li>
 </ul>
 <h2>方法创新</h2>
 <ul>
-<li>提出端到端 look-ahead audit：在切点 τ 后将音频替换为噪声，保持随机种子分别运行原音频和扰动音频，找到首个发生变化的输出帧，从而量化各阶段（语音表示、分块、运动解码、平滑）对未来信息的依赖；该审计只需能运行系统，也可用于已发布系统。</li>
-<li>提出 UpBeat：零音频前瞻的流式共语音运动模型。它基于因果流式语音表示，以 token-by-token 方式自回归生成 residual-VQ 运动 token，避免分块前瞻，并使用因果运动解码器输出连续运动流。</li>
-<li>提出 on-policy privileged distillation：离线教师观察学生测试时不可见的未来语音，学生仅观察过去语音；学生在部署温度下结合 classifier-free guidance 采样自身 rollouts，并以 token-level KL 散度匹配教师在学生自身历史上的 guided token 分布。该方法蒸馏的核心是「预期/预备」能力，即动作如何为尚未听到的语音做准备；未来语音约贡献一半蒸馏收益。</li>
-<li>提出推理阶段 uncertainty-adaptive guidance：逐运动帧调整 guidance scale，在学生不确定的帧提高语音条件依赖，在其他帧保持较低引导以避免运动抖动。</li>
-<li>构建 E3D-Online 在线对话基准：来自 Embody 3D，包含说话与倾听子集、经审计的 look-ahead 设置以及带符号的 lead/lag 时序指标。</li>
+<li>基于 Speech Accessibility Project（SAP）数据集开展系统性研究，覆盖五种病因：ALS、脑瘫、唐氏综合征、帕金森病和卒中；数据规模约 1,500 小时、999 名参与者。</li>
+<li>评估两种 Parakeet 架构：Token-and-Duration Transducer（TDT）与 RNN-Transducer（RNNT），并比较全量微调、LoRA 参数高效微调、多任务学习与速度扰动增强。</li>
+<li>多任务学习将病因标签和伪严重度标签作为辅助预测目标，以条件化模型对病因相关和严重度相关变异的学习；辅助头使用 2 层双向 LSTM、通道自适应平均池化和线性层，总损失为 0.9 倍 ASR 损失加 0.1 倍 MTL 损失。</li>
+<li>严重度辅助任务使用 sigmoid 输出与 MSE 损失，病因辅助任务使用交叉熵损失。</li>
+<li>使用 τ=100 设置生成全数据集伪严重度标签，与可用人工真值的 Pearson 相关性在训练集为 r=0.72、开发集为 r=0.74。</li>
+<li>音频预处理包括去除首尾静音，并基于 Qwen3-ASR 强制对齐按词边界切分为不超过 15 秒的片段；训练时使用 0.9 到 1.1 的随机速度扰动增强。</li>
+<li>评估采用 utterance-macro WER，并按 SAP 挑战设置在有/无不流畅标注的两个参考转录中取较低 WER；同时按病因和严重度分层分析替换、删除、插入错误及典型语音性能退化。</li>
 </ul>
 <h2>实验结果</h2>
 <ul>
-<li>在 E3D-Online 上，UpBeat 将最强先前方法 EMAGE 的语音-运动检索准确率提高约一倍：33.2% vs 16.6%，尽管 EMAGE 可观察 2 s 未来语音。</li>
-<li>UpBeat 消除了无蒸馏在线基线存在的 67 ms 滞后；时序分析显示真实运动约领先 300 ms、离线教师约领先 100 ms、在线基线滞后 67 ms，而 UpBeat 为 0 ms，与语音同步。</li>
-<li>在 BEAT2 上，UpBeat 在 FGD 上优于零前瞻运行的 StreamTalk，且 beat consistency 比离线 EMAGE 和 LoM 更接近真实运动。</li>
-<li>论文还报告了与五个先前系统、两个基准的对比，并包含消融、时序分析和用户研究；附录提供审计证明、设计历史和负结果。</li>
+<li>最佳系统结合全量微调、基于严重度的多任务学习和速度扰动，达到 15.54% WER，相比 22.78% 的预训练基线实现 31.8% 的相对降低。</li>
+<li>预训练模型对比显示：在 LibriSpeech test-clean 上 RNNT 略优（TDT 1.94%，RNNT 1.84%），但在 SAP 上 TDT 更优（TDT 22.78%，RNNT 24.05%），且 TDT 在各病因组上均优于 RNNT。</li>
+<li>开发集上 TDT 的不流畅参考 WER 为 32.56%、去不流畅参考 WER 为 33.16%；RNNT 分别为 33.86% 和 34.11%。</li>
+<li>不流畅包含参考有时给出更低 macro WER，作者解释为归一化伪影，并给出同一假设在不同参考下 WER 差异极大的例子。</li>
+<li>错误分析显示 LibriSpeech 错误较少且多为拼写变体、专名变体或短功能词混淆；SAP 上常见功能词/短词混淆，如 the/a、this/the、is/was 等。</li>
+<li>总体增益会掩盖临床亚组间的显著差异，说明按病因和严重度分层评估对公平部署 ASR 很重要。</li>
 </ul>
 <h2>一句话评价</h2>
-<p>UpBeat 通过可审计的零前瞻因果架构、特权教师蒸馏和不确定性自适应引导，在真正流式约束下显著恢复共语音运动质量与同步性，并建立了在线泄漏审计和 E3D-Online 基准，推动了「在线」共语音运动生成的可验证化。</p>
+<p>该论文提供了跨病因、跨严重度的构音障碍 ASR 系统性适配与误差分析，最佳系统取得显著相对提升，但亚组差异、伪标签依赖和细粒度分析仅限开发集等问题仍需后续关注。</p>
+            </div>
+        </div>
+        
+        <div class="paper-card">
+            <h2 class="paper-title">
+                <a href="https://arxiv.org/abs/2612.13808" target="_blank">Matching Diffuse Energy Exchange in Coupled Rooms using Grouped Feedback Delay Networks</a>
+            </h2>
+            <div class="paper-meta">
+                <span class="tag category-tag">Room Acoustics Modeling and Auralization</span>
+                <strong>ID:</strong> <span class="tag">2612.13808</span>
+                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.13808.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
+                <strong>Authors:</strong> Orchisama Das, Sebastian J. Schlecht, Hüseyin Hacıhabiboğlu, Zoran Cvetković<br>
+                <div style="margin-top:5px"><span class="tag">Grouped Feedback Delay Networks</span><span class="tag">Coupled Rooms</span><span class="tag">Statistical Acoustics</span><span class="tag">Diffuse Energy Exchange</span><span class="tag">Room Acoustics Auralization</span><span class="tag">Physical Modeling</span></div>
+            </div>
+            <div class="summary-section">
+                <h3>核心痛点\n- 统计声学（SA）能用房间体积、孔径面积和吸收等少量参数简洁描述耦合房间之间的扩散能量交换，但实际可听化/虚拟声学需要在压力域进行信号处理。\n- 现有 Grouped Feedback Delay Network（GFDN）可产生耦合空间的多斜率衰减，但缺少物理驱动的参数化方法。\n- 可微分 GFDN 依赖大量实测 RIR 进行训练，且对未见几何的泛化仍是开放问题；SDN 对耦合体积声学的扩展只在受限参数范围内有效。\n- 基于 ART 和并行 FDN 的方法需要计算密集的射线追踪，几何或孔径变化后需重复求解，且能量域到压力域的转换是近似的。\n\n### 方法创新\n- 论文提出一种系统化方法，将 SA 建模的能量域耦合转换为压力域 GFDN，使 GFDN 的期望能量动态匹配 SA 模型。\n- 建立 GFDN 在扩散声能假设下的精确能量平衡，并推导 GFDN 组总延迟需与对应房间体积成正比的条件，以匹配 SA 中存储能量与房间体积的关系。\n- 利用 SA 预测的房间间能量交换速率确定 GFDN 组间耦合参数；耦合矩阵设计为正交矩阵以保证无损耦合。\n- 为使压力域 GFDN 实现目标能量动态，提出两个统计闭合条件：每个 GFDN 组内延迟单元二阶矩局部均匀，以及组间互相关项可忽略。\n- 在这些假设下，证明正交耦合矩阵可对 2 房间情形精确匹配 SA 预测的耦合行为，对 N 房间情形可匹配至主导阶。\n- 整体形成物理启发、计算高效且可随孔径/连接关系变化更新耦合参数的 GFDN 设计流程。\n\n### 实验与结果\n- 通过受控三房间实验研究组内反馈矩阵调制、声源房间和初始化策略的影响。\n- 在所有测试的无损情形中，时变组内混合将集合平均能量轨迹误差从约 11–16 个百分点降低到初始能量的 0.1–0.4 个百分点。\n- 结果表明，在所述闭合假设下，GFDN 能近似复现 SA 预测的能量包络，并支持耦合房间声学的有效可听化。\n\n### 应用与意义\n- 所得 GFDN 可用于扩展现实（XR）和游戏中的耦合房间声学高效可听化，在保持压力域递归结构效率的同时获得物理上可解释的耦合参数。\n\n### 一句话评价\n- 该论文在 SA 能量域与 GFDN 压力域之间建立了可解析的设计桥梁，以体积比例延迟、正交耦合和统计闭合条件实现了耦合房间扩散能量交换的高效近似仿真。</h3>
+            </div>
+        </div>
+        
+        <div class="paper-card">
+            <h2 class="paper-title">
+                <a href="https://arxiv.org/abs/2612.15178" target="_blank">SHARP: Sparse Hardware for Accurate Recurrent Processing</a>
+            </h2>
+            <div class="paper-meta">
+                <span class="tag category-tag">Spiking Neural Network Hardware Acceleration (FPGA/Event-Driven Neuromorphic Computing)</span>
+                <strong>ID:</strong> <span class="tag">2612.15178</span>
+                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.15178.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
+                <strong>Authors:</strong> Riccardo Revalor, Adam H. Ross, Jalees Rehman, Debjit Pal<br>
+                <div style="margin-top:5px"><span class="tag">Spiking Neural Networks</span><span class="tag">FPGA accelerator</span><span class="tag">Event-driven computation</span><span class="tag">Dendritic neurons</span><span class="tag">Recurrent SNN</span><span class="tag">Bit-exact FP32</span></div>
+            </div>
+            <div class="summary-section">
+                <h3>核心痛点</h3>
+<ul>
+<li>SNN 理论上可利用稀疏脉冲实现节能，但 GPU 推理时每个时间步都会稠密更新所有神经元，静默神经元与活跃神经元一样产生乘加开销；同时每个时间步/算子以独立 kernel 执行，带来固定启动与同步开销，递归依赖也限制并行度。</li>
+<li>多数 SNN 使用 point neuron，所有输入汇总到单一膜电位，缺乏树突分支、异构时间常数、自适应阈值等更丰富的时序动力学，在语音等跨时间尺度任务上精度受限。</li>
+<li>树突神经元可提升时序任务精度，但会给每个神经元增加状态与计算；作者称此前尚无 FPGA 加速器支持递归 SNN 中的树突神经元。此外，许多 FPGA SNN 加速器采用定点数，与软件 FP32 模型存在数值不匹配。</li>
+</ul>
+<h3>方法创新</h3>
+<ul>
+<li>提出四步方法：1）在 GPU 上训练 point 模型与带学习型分支电导的 dendritic 模型；2）为每个模型固定一个有序 FP32 参考实现，要求硬件逐位复现；3）用形式化验证的 FPGA 原语构建 frame-based 加速器；4）进一步设计事件驱动加速器 Sharp，仅处理携带脉冲的输入，并扩展到树突神经元。</li>
+<li>树突模型遵循 DH-SNN 思路：每个神经元有 K 个树突分支，分支具有可学习电导 (g_k=\sigma(\gamma_k)\in(0,1))，对分支状态进行低通更新；g≈1 通过输入，0</li>
+</ul>
+            </div>
+        </div>
+        
+        <div class="paper-card">
+            <h2 class="paper-title">
+                <a href="https://arxiv.org/abs/2612.15101" target="_blank">Frame-Level Stuttering Event Detection: A Study of Strong, Weak, Mixed, and Cross-Lingual Supervision</a>
+            </h2>
+            <div class="paper-meta">
+                <span class="tag category-tag">Speech Processing for Health / Stuttering Detection (Frame-Level Audio Event Detection)</span>
+                <strong>ID:</strong> <span class="tag">2612.15101</span>
+                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.15101.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
+                <strong>Authors:</strong> Petar Sušac, Hrvoje Džapo, Sebastian P. Bayerl<br>
+                <div style="margin-top:5px"><span class="tag">stuttering detection</span><span class="tag">frame-level event detection</span><span class="tag">weak supervision</span><span class="tag">multiple instance learning</span><span class="tag">cross-lingual transfer</span><span class="tag">Whisper encoder</span><span class="tag">Speech Efficiency Score</span><span class="tag">synthetic speech data</span></div>
+            </div>
+            <div class="summary-section">
+                <h2>论文总结：Frame-Level Stuttering Event Detection: A Study of Strong, Weak, Mixed, and Cross-Lingual Supervision</h2>
+<h3>一、核心痛点（Motivation）</h3>
+<ul>
+<li><strong>临床评估需要“时长”信息</strong>：口吃严重度评估指标（%SS、Speech Efficiency Score, SES、SSI-4）都依赖口吃事件的确切起止时间与总时长；SSI-4 还需要 3 个最长不流畅事件的时长。</li>
+<li><strong>现有方法停留在片段级（clip-level）</strong>：多数深度学习方法把 3–5 秒音频片段整体打上不流畅标签，时间分辨率低，无法直接支撑基于时长的严重度指标；临床医生（SLP）与口吃者（PWS）都更偏好能给出时间戳的检测系统。</li>
+<li><strong>帧级（frame-level）标注数据极度稀缺</strong>：确定口吃事件的 onset/offset 需专家逐帧标注，成本高；公开的带时间戳数据集（CASA、Boli、Kannada 音节级数据集）规模与多样性都非常有限，而片段级标签数据（SEP-28k、KSoF、AS-70 等）相对充足且标注代价低。</li>
+<li><strong>两个开放问题</strong>：①如何最有效地利用弱标注（clip-level）数据与合成数据来训练帧级模型仍不明确；②口吃检测的<strong>多语言泛化</strong>（尤其向低资源语言适配）研究严重不足，绝大多数工作只在英语上训练/评测。</li>
+</ul>
+<h3>二、方法创新（Method）</h3>
+<p>作者<strong>不提出新架构</strong>，而是基于已有的、以<strong>微调 Whisper 语音编码器</strong>为骨干的两类模型做系统性的“监督方式”研究：
+1. <strong>原生帧级分类器（native frame-level classifier）</strong>：直接对短帧输出二值不流畅标签，依赖强（时间戳）监督。
+2. <strong>基于注意力的多示例学习模型（attention-based MIL）</strong>：把片段视为“包”、帧视为“示例”，从而可直接用 clip-level 弱标签训练帧级检测。</p>
+<p>在此基础上系统评估<strong>四种监督策略</strong>：
+- <strong>全监督（fully-supervised）</strong>：使用真实（CASA / KSoF-T）与合成时间戳数据；
+- <strong>弱监督（weakly-supervised）</strong>：仅用片段级标签（如 SEP-28k / KSoF 片段标签）；
+- <strong>混合监督（mixed）</strong>：弱标签 + 强标签联合训练；
+- <strong>合成强标签预训练（synthetic-pretraining）</strong>：用规则注入式合成口吃数据（如 LibriStutter / TTS 类合成数据思想）作为强标签预训练。</p>
+<p>其他设计要点：
+- 任务范围限定为<strong>二值不流畅检测</strong>，以便在不同标注体系的数据集之间横向比较；作者指出方法可扩展到多类别不流畅检测（当数据集标签兼容时）。
+- 评测同时使用<strong>帧级与事件级指标</strong>，并作为迈向临床的一步，比较<strong>模型输出计算的 SES 与专家标注计算的 SES</strong>（不涉及与独立临床严重度评分的验证）。
+- 研究 <strong>英语→德语</strong> 的跨语言适配，把德语作为低资源目标语言案例。</p>
+<h3>三、实验与主要结论（Results）</h3>
+<p>实验数据：两个帧级数据集 <strong>CASA</strong>（重标注的 FluencyBank，英语，带时间戳）与 <strong>KSoF-T</strong>（德语帧级数据）；弱监督部分使用片段级标签数据。</p>
+<p>主要发现：
+1. <strong>全监督 + 长输入窗口</strong>在 CASA 与 KSoF-T 上均取得最佳性能。
+2. 最佳模型输出计算的 <strong>SES 与参考标注计算的 SES 高度吻合</strong>（德语数据上得到验证），说明帧级检测在临床上具有可用性潜力。
+3. <strong>真实口吃语音训练显著优于规模大得多的规则式合成强标签数据</strong>——即合成数据不能替代真实数据（回应 RQ2）。
+4. <strong>混合监督</strong>（弱标签 + 强标签）在<strong>等长输入窗口约束</strong>下提升了跨数据集（cross-dataset）泛化性能。
+5. <strong>跨语言场景</strong>：当目标语言缺少强标签数据时，<strong>长窗口的零样本迁移（zero-shot transfer）</strong> 是整体最优方案；但在等窗口长度约束下，<strong>弱监督微调</strong>能挽回 KSoF-T 上大部分性能差距。
+6. 总体：在有限、异构数据条件下构建帧级口吃检测系统时，应优先保证长上下文窗口与真实强标注数据的质量，弱标签数据主要作为补充/适配手段。</p>
+<h3>四、贡献列表</h3>
+<ul>
+<li>在 CASA 与 KSoF-T 两个帧级数据集上，对四种监督策略（全监督、弱监督、混合、合成强标签预训练）进行系统比较；</li>
+<li>据作者所知，<strong>首个帧级口吃检测的跨语言适配研究（英→德）</strong>；</li>
+<li>证明真实口吃语音训练优于规模更大的规则式合成强标签语音；</li>
+<li>证明在缺少目标语言强标签数据、且输入窗口长度相等的条件下，弱标签数据微调可提升跨语言帧级检测性能；</li>
+<li>证明由帧级检测器输出得到的逐录音 SES 与德语专家标注 SES 高度一致。</li>
+</ul>
+<h3>五、一句话评价</h3>
+<p>这是一篇<strong>问题定位精准、实验设计系统</strong>的实证型论文：它不追求新网络结构，而是围绕“标注稀缺 + 多语言低资源”这一真实瓶颈，把强/弱/混合/合成/跨语言五类监督范式在统一骨干（Whisper）与统一任务（二值帧级检测）下做了可复用的对照，给出了“长窗口 + 真实强标注优先、弱标签用于跨域与低资源适配”的清晰工程指南，对临床可用的口吃严重度自动评估具有直接参考价值。</p>
+            </div>
+        </div>
+        
+        <div class="paper-card">
+            <h2 class="paper-title">
+                <a href="https://arxiv.org/abs/2612.14740" target="_blank">Qwen-Audio-3.1-Captioner Technical Report</a>
+            </h2>
+            <div class="paper-meta">
+                <span class="tag category-tag">Audio Captioning</span>
+                <strong>ID:</strong> <span class="tag">2612.14740</span>
+                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.14740.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
+                <strong>Authors:</strong> Xin Shu, Jianwei Yu, Xingchen Song, Qixi Zheng, Haina Zhu, Yuhang Dai, Chaohong Tan, Yanni Chen, Yunjie Ji, Jingbei Li, Zengxi Li, Yexin Lu, Yiping Peng, Xiaoyu Tian, Tianzi Wang, Yuxin Ye, Jixing Yu, Sitong Zhao, Ruichen Zheng, Junyu Dai, Weiqin Li, Cheng Wen, Menglin Wu, Bajian Xiang, Han Zhao, Zhifu Gao, Zhendong Peng, Peiyao Wang, Yuzhong Wu, Daren Chen, Zheng Li, Gang Qiao, Biao Tian, Xuechun Wang, Bin Yu, Lei Zhang, Guangdong Zhou, Yuan Zhou, Shaodan Wang, Guoguo Chen, Xiangang Li, Luoyi Sun, Chengxi Deng, Xiaoyue Duan, Xinyue Fan, Yihan Feng, Yufei Shi, Haoxu Wang, Yiran Wang, Huaicheng Zhang, Ruonan Zhang, Tianyu Zhao, Yunjia Li, Jiajun He, Kaiyang Qu, Xie Chen, Lei Xie<br>
+                <div style="margin-top:5px"><span class="tag">Audio Captioning</span><span class="tag">Long-form Audio Understanding</span><span class="tag">Audio-Language Model</span><span class="tag">Structured JSON Captioning</span><span class="tag">GRPO Reinforcement Learning</span><span class="tag">Speaker Diarization</span></div>
+            </div>
+            <div class="summary-section">
+                <h2>论文基本信息</h2>
+<ul>
+<li><strong>标题</strong>：Qwen-Audio-3.1-Captioner Technical Report</li>
+<li><strong>团队</strong>：Qwen-Audio Team, Alibaba Token Foundry, Alibaba Group</li>
+<li><strong>arXiv</strong>：2612.14740v1 [cs.SD]，2026-12-09</li>
+<li><strong>定位</strong>：面向真实长音频的稠密、结构化音频描述（dense structured audio captioning）的音频-语言模型技术报告</li>
+</ul>
+<h2>核心痛点</h2>
+<ol>
+<li><strong>描述粒度与结构不足</strong>：早期音频描述（AudioCaps、Clotho 等）以单句概括短片段为主；后续 Omni-Captioner 一类工作把描述拉长到段落级，但仍是自由文本、无时间锚点、无机器可解析结构，下游系统难以直接消费。</li>
+<li><strong>长音频的「局部性 vs 全局性」矛盾</strong>：真实录音常长达数十分钟。若逐窗独立描述，说话人身份与背景声层会跨窗断裂、失去连续性；若整段一次性输入，则上下文预算吃紧，细粒度时间戳难以分辨。长音频描述器必须同时具备局部时间精度与全局一致性。</li>
+<li><strong>多声层重叠</strong>：语音、声音事件、背景（环境声/音乐）在时间上重叠共存，模型必须分别进行归属（attribution）、刻画（characterization）与定位（localization），而不能把所有内容压平成一段叙事。</li>
+<li><strong>忠实性难以用单一目标保证</strong>：模型容易幻觉不存在的事件、漏描述背景声层、或偏离下游解析所需的格式；而期望行为涉及转写准确率、说话人归属、时间对齐、背景覆盖等多个互不相同的准则，单一似然目标难以同时兼顾。</li>
+</ol>
+<h2>方法创新</h2>
+<h3>1. 五键稠密结构化描述 schema</h3>
+<p>模型对一段输入音频只输出<strong>一个 JSON</strong>，包含五个键：</p>
+<ul>
+<li><code>speech_segments</code>：带说话人归属的语音片段，含语言、语调及其他副语言属性（语速、音量、说话方式），并包含非语言发声（如 [gasps]）；</li>
+<li><code>sound_segments</code>：声音事件片段，含标签（tag）与声学描述；</li>
+<li><code>background_segments</code>：跟踪并发环境声与音乐层的背景片段；</li>
+<li><code>speech_globals</code>：说话人画像，总结音色特征（role / gender / voice）；</li>
+<li><code>global</code>：场景与情绪的整体性描述（format、topic、overall emotion）。</li>
+</ul>
+<p>三个 segment 列表共享同一条录音时间轴，把「自由文本生成」转变为「产出完整、机器可读的录音账本」。</p>
+<h3>2. 交错式长音频描述（Interleaved long-audio captioning）</h3>
+<ul>
+<li>以 <strong>60 秒音频窗口</strong>为单位，窗口与其对应描述在同一段不断增长的上下文中交错排列；此前的音频与描述保留在上下文内，使模型能够持续跟踪说话人与背景声的延续性。</li>
+<li>支持约 <strong>40 分钟</strong>录音、<strong>128K</strong> 上下文，时间戳分辨率达 <strong>160 ms</strong>。</li>
+<li><strong>跨窗事件只报告一次</strong>：跨越多个窗口的片段只在它「结束」的那个窗口的描述中出现一次，并给出完整区间。此时两个时间戳都相对于该窗口起点，因而局部起始时间为负（例如 −5.92 s）；将窗口偏移量加到两个时间戳上即可还原到整条录音的全局时间轴（如 54.08 s–70.08 s）。</li>
+<li>最后一个<strong>纯文本 turn</strong> 产出 <code>speech_globals</code> 与 <code>global</code> 两级摘要。</li>
+</ul>
+<h3>3. 三阶段训练流程</h3>
+<p><strong>继续预训练（CPT）→ 监督微调（SFT）→ GRPO 强化学习</strong>：CPT 建立语音与声音识别能力，SFT 将其归拢到统一描述格式，GRPO 进一步精修时间定位、说话人归属与事件覆盖。</p>
+<h3>4. 面向忠实性的多头强化学习奖励</h3>
+<p>GRPO 的奖励由异质多头部（multi-head）路由组合而成：</p>
+<ul>
+<li><strong>规则验证器</strong>：负责转写准确率、说话人分离（diarization）、重叠处理；</li>
+<li><strong>LLM 裁判</strong>：评估声音事件描述与背景描述的语义质量；</li>
+<li><strong>塑形项（shaping terms）</strong>：惩罚未被覆盖的背景时间片段；</li>
+<li>对于合法描述，只对「有标注支持」的成分打分，避免无标注部分引入噪声奖励。</li>
+</ul>
+<h2>实验结果</h2>
+<ul>
+<li><strong>评测范围</strong>：覆盖说话人分离转写、声音事件与背景描述、副语言属性、时间戳对齐、以及整体描述质量；包含 <strong>2 个公开数据任务 + 3 个内部 benchmark</strong>。</li>
+<li><strong>公开任务</strong>：Meeting speech（会议语音）与 Sound event grounding（声音事件定位），检验读者能否从描述中还原「谁在何时说话」与「某查询声音何时发生」。</li>
+<li><strong>雷达图维度</strong>：AISHELL-4 DER、AISHELL-4 cpWER、AMI DER、AMI cpWER、语种识别准确率、方言识别准确率、性别识别准确率、年龄段准确率、other-sound grade、speech score、local-effects F1、background score、SpotSound-Bench mIoU。</li>
+<li><strong>整体音频描述性能（Overall）</strong>：</li>
+</ul>
+<p>| 模型 | Overall 分数 |
+|---|---|
+| <strong>Qwen-Audio-3.1-Captioner</strong> | <strong>72.22</strong> |
+| Seed 2.1 Lite | 62.25 |
+| Gemini-3.7-Flash | 61.37 |
+| Qwen3.8-Omni-Flash | 57.79 |
+| LongCap-35B-A3B | 57.71 |</p>
+<p>相较最强基线（Seed 2.1 Lite）绝对领先约 <strong>10 分</strong>，相对专用长音频描述器 LongCap-35B-A3B 领先约 <strong>14.5 分</strong>，同时在与通用多模态助手（Gemini-3.7-Flash、Qwen3.8-Omni-Flash）的对比中占优。</p>
+<h2>一句话评价</h2>
+<p>该工作把音频描述从「一句话/一段话」推进为「带 160 ms 级时间戳、可机器解析的五键 JSON 账本」，通过交错窗口上下文解决长音频的局部精度与全局一致性矛盾，并用多头奖励的 GRPO 显式对齐转写、分离、重叠与背景覆盖等多重忠实性准则，在整体描述质量上大幅超越专用描述器与通用多模态助手。</p>
+            </div>
+        </div>
+        
+        <div class="paper-card">
+            <h2 class="paper-title">
+                <a href="https://arxiv.org/abs/2612.14498" target="_blank">A Wavelet-Domain Multichannel Noise Suppression Framework for Distributed Acoustic Sensing</a>
+            </h2>
+            <div class="paper-meta">
+                <span class="tag category-tag">Distributed Acoustic Sensing (DAS) Denoising</span>
+                <strong>ID:</strong> <span class="tag">2612.14498</span>
+                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.14498.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
+                <strong>Authors:</strong> Jiawei Luo, Ekhiñe Irurozki, Élie Awwad<br>
+                <div style="margin-top:5px"><span class="tag">Distributed Acoustic Sensing</span><span class="tag">wavelet transform</span><span class="tag">multichannel denoising</span><span class="tag">random matrix theory</span><span class="tag">Wiener filtering</span><span class="tag">cycle spinning</span><span class="tag">seismic signal processing</span></div>
+            </div>
+            <div class="summary-section">
+                <h3>核心痛点</h3>
+<ul>
+<li>分布式声波传感（DAS）将光纤转化为密集采样阵列，可连续观测声波/地震波传播；相邻通道记录同一传播波时具有不同振幅和到达延迟，因此存在跨通道相关性。</li>
+<li>现有多通道降噪方法主要利用跨通道相干性，但基于深度学习的方法（如 jDAS）通常需要针对新数据集重新训练；而基于相干性的方法又可能受 DAS 通道间相关噪声影响。</li>
+<li>论文目标是提出一种无需训练、无需离线学习、可适用于多通道 DAS 数据的降噪框架。</li>
+</ul>
+<h3>方法创新</h3>
+<ul>
+<li>提出小波域多通道 DAS 降噪框架，核心流程为：预处理、多通道降噪、重构。</li>
+<li>预处理：去除每个 DAS 通道的时间均值；对每个通道沿时间轴独立做 4 层 symlet-4 离散小波变换，得到近似带 A4 和细节带 D4、D3、D2、D1。</li>
+<li>多通道处理：在每个小波带内，将多通道小波系数矩阵划分为空间块 Yk，每块包含 p=12 个空间 DAS 通道；再切分为长度 n=32 的连续时间窗。</li>
+<li>噪声协方差估计：对每个小波带的空间块使用最小协方差行列式（MCD）估计噪声协方差矩阵，MCD 支持比例设为 0.75；随后用协方差矩阵的逆平方根对数据近似白化，降低跨通道噪声相关性。</li>
+<li>局部跨通道结构建模：计算白化后时间窗的二阶矩矩阵，并采用加权平均（1/4、1/2、1/4）平滑相邻时间窗的估计，然后做特征值分解。</li>
+<li>成分选择：利用 Marchenko–Pastur 定理确定噪声特征值区间，阈值 λ+ = (1+√γ)^2，其中 γ=p/n；小于 λ+ 的特征值视为噪声并置零，大于 λ+ 的成分视为含信号成分保留。</li>
+<li>维纳增益：对被保留的主成分，使用 spike covariance model 近似估计投影到该成分上的信号功率，并据此计算 Wiener 增益；最终在白化空间中滤波后再反白化重构。</li>
+<li>平移不变性处理：为降低离散小波变换的平移敏感性，对数据做 8 个循环移位（0,2,4,...,14 个时间样本），分别执行分解、降噪、重构，再反移位并平均。</li>
+<li>对比方法包括 jDAS 基线以及时间域变体 Proposed (TD)；后者去掉小波分解和 cycle spinning，用于验证小波域降噪的必要性。</li>
+</ul>
+<h3>实验设置与结果</h3>
+<ul>
+<li>合成数据：300 个通道、每通道 2048 个样本；将 jDAS 提供的干净地震波形复制到 300 个通道，相邻通道间延迟 1 个样本；背景噪声由 HCMR 和 Nestor 数据前 512 个样本构建，分块交织成 2048 样本背景；输入 SNR 为 -10、0、10 dB。</li>
+<li>真实数据：使用希腊 Methoni 近海海底光缆的 HCMR 和 Nestor 记录；HCMR 每条记录 650 个 DAS 通道，Nestor 每条记录 880 个通道，标距长度 19.2 m，采样率 50 Hz，每条记录 2048 个时间样本。</li>
+<li>合成数据输出 SNR（dB）：输入 SNR 为 -10、0、10 dB 时，jDAS 分别为 0.28、8.54、14.83；Proposed (TD) 分别为 0.35、7.10、13.80；Proposed 分别为 2.88、9.14、15.54。</li>
+<li>相对 jDAS，所提框架在 -10、0、10 dB 输入 SNR 下分别提升输出 SNR 约 2.60、0.60、0.71 dB。</li>
+<li>在 -10 dB 低 SNR 条件下，jDAS 会压制信号振幅，而所提方法能更有效地保留原始振幅。</li>
+<li>真实数据上，通过瀑布图和局部波形相干性评估；局部相干性使用每个 DAS 通道周围 11 通道邻域（左右各 5 通道）的平均峰值互相关计算，CC gain 定义为降噪后与降噪前局部相干性的比值。</li>
+<li>结果表明，所提框架能降低环境噪声并增强局部波形相干性，效果与 jDAS 类似，但不需要离线训练。</li>
+</ul>
+<h3>局限与未来工作</h3>
+<ul>
+<li>论文片段未给出完整计算复杂度、参数敏感性或更多数据集的系统评估。</li>
+<li>未来工作包括优化时间窗和平均权重，并将框架应用于更多类型的 DAS 数据集。</li>
+</ul>
+<h3>一句话评价</h3>
+<ul>
+<li>这是一种无需训练、物理与统计可解释性较强的 DAS 多通道小波域降噪框架，在低 SNR 下相较 jDAS 更能保持信号幅度并提升 SNR 与局部相干性，且已通过海底光缆实测数据验证。</li>
+</ul>
+            </div>
+        </div>
+        
+        <div class="paper-card">
+            <h2 class="paper-title">
+                <a href="https://arxiv.org/abs/2612.14316" target="_blank">IntentSep: Semantic Intent-Guided Speech Separation with Contrastive Alignment</a>
+            </h2>
+            <div class="paper-meta">
+                <span class="tag category-tag">Speech Separation</span>
+                <strong>ID:</strong> <span class="tag">2612.14316</span>
+                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.14316.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
+                <strong>Authors:</strong> Sk Ahammad Fahad, Akshita Abrol, Yu Haotong, Rajesh Gupta, Wen Shan, Zhengkui Wang<br>
+                <div style="margin-top:5px"><span class="tag">Speech Separation</span><span class="tag">Semantic Conditioning</span><span class="tag">FiLM</span><span class="tag">Contrastive Learning</span><span class="tag">Large Language Models</span><span class="tag">Intent Classification</span></div>
+            </div>
+            <div class="summary-section">
+                <h1>IntentSep 论文总结</h1>
+<h2>核心痛点</h2>
+<ul>
+<li>现有语音分离系统主要依赖低层声学线索，如说话人身份、音高、音色，将分离视为纯声学判别问题。</li>
+<li>在真实对话中，尤其当说话人音色相似、语音重叠严重或存在噪声时，仅靠声学信息难以可靠分离。</li>
+<li>医疗问诊、课堂互动、商务会议等场景中，说话人的交际意图或角色（如提问、指令、叙述、提供信息）是重要补充线索，但现有方法 largely 忽略。</li>
+<li>已有文本条件或上下文方法（如 Style-TSE）多聚焦细粒度声学描述或局部线索，缺乏对全局交际意图的语义建模。</li>
+</ul>
+<h2>方法创新</h2>
+<ul>
+<li>提出语义引导语音分离新范式：将高层交际意图作为额外监督信号引入语音分离。</li>
+<li>使用 GPT-4o-mini 从转写文本推断每个说话人的交际意图，并用 Sentence-BERT（all-mpnet-base-v2）编码为语义嵌入。</li>
+<li>在 SepFormer 主干中通过 FiLM 注入语义条件；注入点位于音频编码器与双路径掩码估计网络之间，因为该处存在面向两个说话人的共享表示。FiLM 可初始化为恒等变换，使模型从声学基线稳定学习语义引导。</li>
+<li>采用双路径 Transformer：Intra-Chunk Transformer 捕捉局部时序依赖，Inter-Chunk Transformer 建模长程上下文。</li>
+<li>引入基于冻结 CLAP 表示的对比音频-文本对齐目标（InfoNCE），鼓励分离语音与意图语义保持一致；训练时结合 PIT 对齐的 SI-SDR 监督，实现声学保真与语义判别的联合优化。</li>
+<li>采用分阶段课程学习逐步引入语义监督，稳定联合优化。推理时仅需外部提供无序意图描述，不需要干净参考信号或 CLAP 监督。</li>
+</ul>
+<h2>实验结果</h2>
+<ul>
+<li>在 Libri2Mix 数据集上评估。</li>
+<li>相比 SepFormer 基线取得 0.60 dB SI-SDRi 提升，且仅增加少量参数。</li>
+<li>同时提升分离语音与交际意图之间的语义一致性。</li>
+<li>结果表明高层语义先验能够提供与声学特征互补的信息，展示了语义引导语音分离在医疗、教育、协作会议等对话 AI 场景中的潜力。</li>
+</ul>
+<h2>一句话评价</h2>
+<p>IntentSep 通过 LLM 意图推断、Sentence-BERT 语义嵌入、FiLM 条件注入和 CLAP 对比对齐，将交际意图引入语音分离，在 Libri2Mix 上以较小额外开销获得稳定 SI-SDRi 增益，展示了语义引导语音分离的可行性与应用潜力。</p>
+            </div>
+        </div>
+        
+        <div class="paper-card">
+            <h2 class="paper-title">
+                <a href="https://arxiv.org/abs/2612.14296" target="_blank">Hierarchical Probing of Cognitive Biomarkers: Acoustic-Phonetic Signal Extraction in Speech Transformers</a>
+            </h2>
+            <div class="paper-meta">
+                <span class="tag category-tag">Speech-based Cognitive Impairment Detection</span>
+                <strong>ID:</strong> <span class="tag">2612.14296</span>
+                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.14296.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
+                <strong>Authors:</strong> Kabir Murjani, Parth Vyas, Akshita Abrol, Rajesh Gupta, Sudeep Tanwar, Daniel Wang Zhengkui, Ian McLoughlin<br>
+                <div style="margin-top:5px"><span class="tag">wav2vec 2.0</span><span class="tag">layer-wise probing</span><span class="tag">dementia detection</span><span class="tag">silence ablation</span><span class="tag">acoustic biomarkers</span><span class="tag">speech transformers</span></div>
+            </div>
+            <div class="summary-section">
+                <h2>核心痛点</h2>
+<ul>
+<li>痴呆症早期筛查需要低成本、非侵入、可远程采集的手段，语音是重要候选，但自动检测仍面临泛化与可解释性不足。</li>
+<li>现有工作多将 wav2vec 2.0 视为单一特征提取器，只池化最后一层，忽略了 Transformer 不同层编码不同层级信息：低层偏声学-音素，高层偏词汇-语义。</li>
+<li>静音/迟疑停顿是痴呆症临床标志，但 ASR 预训练模型可能忽略静音；保留还是消融长静音对检测更有利尚无受控比较。</li>
+<li>既往高分结果常在 ADReSS 等平衡子集上获得，未必能推广到完整、不平衡的 DementiaBank Pitt Corpus。</li>
+</ul>
+<h2>方法创新</h2>
+<ul>
+<li>在冻结的 facebook/wav2vec2-base 上对全部 12 个 Transformer 层进行逐层探针分析，不进行微调，直接评估预训练表征质量。</li>
+<li>对每层隐状态采用时间维均值-方差池化，得到 1536 维段级表征；分类器刻意保持简单：L2 正则逻辑回归与线性 SVM，固定 C=0.01、平衡类别权重，并进行折内 z-score 标准化。</li>
+<li>采用以说话人为分组变量的五折 Stratified Group K-Fold，保证训练集与测试集说话人不重叠，避免同一受试者片段泄漏。</li>
+<li>使用 Silero VAD 构建静音消融条件：删除超过 500 ms 的连续非语音区间，短停顿保留；比较自然语音与静音消融语音。</li>
+<li>数据来自 DementiaBank Pitt Corpus 的 Cookie Theft 图片描述任务，共 552 个会话（243 健康对照、309 痴呆）；仅保留受试者语音，重采样至 16 kHz 单声道，切分为约 10 秒片段（5–15 秒），得到 1696 个片段；静音消融后为 1664 个片段，32 个 VAD 未检测到语音的片段被丢弃。</li>
+</ul>
+<h2>实验结果</h2>
+<ul>
+<li>按 ROC-AUC 选择的最佳层在四种数据集/分类器组合中均为第 6 层，说明中层表征对认知障碍检测最具判别性。</li>
+<li>静音消融 + LR：第 6 层 Acc=0.678，F1=0.720，AUC=0.736；静音消融 + SVM：第 6 层 Acc=0.655，F1=0.697，AUC=0.700。</li>
+<li>自然语音 + LR：第 6 层 Acc=0.673，F1=0.714，AUC=0.733；自然语音 + SVM：第 6 层 Acc=0.654，F1=0.700，AUC=0.704。</li>
+<li>对静音消融条件，Accuracy 与 macro-F1 在第 5 层达到峰值（0.686 与 0.726），而 ROC-AUC 仍在第 6 层最佳，说明指标与配置会影响最佳层选择。</li>
+<li>静音消融对 LR 探针在多数层带来小幅改进，但效果依赖配置，并非统一显著提升。</li>
+<li>结论支持中层 Transformer 嵌入比常用最后一层更适合捕捉副语言信息；静音消融可带来温和收益。</li>
+</ul>
+<h2>一句话评价</h2>
+<p>该文通过系统的逐层探针与静音消融对照，实证指出 wav2vec 2.0 中层特征更适合痴呆检测，并为静音处理提供了受控证据；但分类器较简单、整体性能有限，仍需更大规模与多中心临床验证。</p>
             </div>
         </div>
         
