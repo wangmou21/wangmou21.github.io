@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Arxiv Daily Report - 2026-12-25</title>
+    <title>Arxiv Daily Report - 2026-12-26</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -82,438 +82,343 @@
     <div class="header">
         <h1>Arxiv Daily Deep Report</h1>
         <div class="meta">
-            日期: 2026-12-25 | 来源: eess.AS | 新增论文: 9 篇
+            日期: 2026-12-26 | 来源: eess.AS | 新增论文: 7 篇
         </div>
     </div>
     
     
         <div class="paper-card">
             <h2 class="paper-title">
-                <a href="https://arxiv.org/abs/2612.39586" target="_blank">Improving Speech Recognition with Deep Cross-Layer Attention and Encoder Looping</a>
+                <a href="https://arxiv.org/abs/2612.40726" target="_blank">Modeling Emotion in German Ordinary Speech</a>
             </h2>
             <div class="paper-meta">
-                <span class="tag category-tag">Speech Recognition</span>
-                <strong>ID:</strong> <span class="tag">2612.39586</span>
-                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.39586.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
-                <strong>Authors:</strong> Amit Kumar Singh Yadav, Kratika Bhagtani, Robert Xu<br>
-                <div style="margin-top:5px"><span class="tag">Speech Recognition</span><span class="tag">Cross-Layer Attention</span><span class="tag">Encoder Looping</span><span class="tag">Conformer</span><span class="tag">Whisper</span><span class="tag">Robust ASR</span><span class="tag">Far-field Speech</span></div>
+                <span class="tag category-tag">Speech Emotion Recognition (SER)</span>
+                <strong>ID:</strong> <span class="tag">2612.40726</span>
+                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.40726.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
+                <strong>Authors:</strong> Neda Mousavi, Felix Burkhardt, Björn Schuller<br>
+                <div style="margin-top:5px"><span class="tag">Speech Emotion Recognition</span><span class="tag">German Ordinary Speech</span><span class="tag">Acoustic Features</span><span class="tag">Linguistic Features</span><span class="tag">Multimodal Analysis</span><span class="tag">Probabilistic Profiles</span></div>
             </div>
             <div class="summary-section">
-                <h2>论文信息</h2>
+                <h2>核心痛点</h2>
+<p>现有语音情感识别模型多在受控、表演式情感语音上开发和评估，但实际应用常面对日常交流语音：情感线索较弱、混合且不一定对应离散类别。论文关注的问题是：这类模型在普通德语语音、不同交际任务下，会输出怎样的情感相关概率分布，以及声学模态与语言模态之间是否存在系统性差异。</p>
+<h2>方法与创新</h2>
 <ul>
-<li>标题：Improving Speech Recognition with Deep Cross-Layer Attention and Encoder Looping</li>
-<li>作者：Amit Kumar Singh Yadav、Kratika Bhagtani、Yu Chen (Robert) Xu</li>
-<li>机构：Ishiki Labs Inc.、Purdue University</li>
-<li>任务领域：自动语音识别（ASR）</li>
+<li>使用 Pertsch 语料库，分析 30 名德语母语者在 7 类说话任务中的语音：正式/非正式朗读、对话、图片描述、讲故事、正式/非正式语音留言。</li>
+<li>使用 <code>nkululeko</code> 工具包提取并分析情感相关模型输出。</li>
+<li>不将输出强制归为离散情感标签，而是视为概率剖面，以保留情感表达的渐变性与模糊性。</li>
+<li>声学情感分数来自在表演式情感语音语料上训练的模型；语言情感分数来自对自动转录文本进行零样本文本分类的模型。</li>
+<li>重点比较声学与语言两种模态，并考察任务、模态×任务交互以及说话人层面的变异。</li>
 </ul>
-<h2>核心痛点</h2>
-<p>Transformer/Conformer 类 ASR 模型通常让编码器块逐层串联，解码器只使用最后一个编码器块的输出。论文指出，在远场、混响或噪声环境下，区分 s 和 sh 等音素所需的细微帧级声学特征非常关键；但实验显示，这些声学特征从第一个编码器块往往比从最后一个块更容易预测，而转写字符信息则在更深的块中更强。也就是说，深层编码器可能弱化了早期声学细节，造成声学信息与语言信息之间的层次错配。</p>
-<h2>方法创新</h2>
-<h3>1. Deep Cross-Layer Attention（DCA）</h3>
-<p>DCA 让后续编码器块在计算当前帧表示时，显式访问早期块的特征。其核心做法包括：
-- 跨层分解：将当前块输入表示为初始特征与若干块间增量之和，例如 H(5)=H(0)+(H(3)-H(0))+(H(4)-H(3))+(H(5)-H(4))，从而保留不同深度块的特征贡献。
-- 跨时间特征：加入相邻帧差分、二阶差分，以及间隔为 1、3、9 帧的多尺度一维滤波器，用于捕捉局部和更长时程的变化。
-- 自适应融合：每个源向量按注意力头做 RMS 归一化，学习门控权重 gi,b 和正交旋转矩阵 Ri,b；旋转矩阵通过 Cayley 变换构造以保持向量长度。门控可依赖源向量、当前块输入及话语级统计量。
-- 作用位置：为 Q、K、V 和 FFN 分别学习独立更新 δQ、δK、δV、δFFN，并在层归一化或 FFN 前加入这些更新。</p>
-<h3>2. Encoder Looping</h3>
-<p>Looping 是一种基于不确定性的自适应重复机制：
-- 将编码器在块 s 处分为前段和后段，并保留第一遍的中间输出 H(s) 与整体表示 E(1)。
-- 训练辅助 CTC 分类器估计帧级不确定性。对 Whisper/Qwen3 使用 4,096 词表；根据 blank 概率 pt 与 top-16 非 blank token 归一化概率计算归一化熵 at，再得到帧不确定性 ut=min{1,(1-pt)(at+pt/2)}。
-- 对有效帧不确定性排序，取第 1+floor(0.1 T_valid) 个分数作为话语级不确定性 u；当 u 大于等于阈值 τ 时，重复最后 L-s 个编码器块；Cohere 使用按语音概率加权的帧不确定性平均。
-- 第二遍使用第一遍非 blank token 概率加权 token embedding，并投影到语音特征维度，以修改 H(s) 后输入重复块；最后合并两遍语音特征再解码。</p>
-<h2>实验与结果</h2>
+<h2>实验设置与主要结果</h2>
 <ul>
-<li>在八个开源 ASR 模型上验证：Whisper-v3-Turbo、Distil-Whisper-3.5、Parakeet-TDT-0.6B、Qwen3-ASR-0.6B、Cohere-Transcribe-2.0、Musci-Qwen-2B、TheStageAI’s Whisper-Turbo、Oruk-Fourier-2B。</li>
-<li>评估数据：Hugging Face OpenASR benchmark 的十个公开测试集。</li>
-<li>七个标准测试集：所选配置在八个模型中的六个上平均降低 WER 0.14 至 2.66 个百分点。</li>
-<li>Treble10 远场语音并加入 5 dB SNR 背景噪声：八个模型的 WER 全部下降，平均降低 2.72 个百分点。</li>
-<li>论文还比较了原始模型以及未使用 DCA 或 Looping 的微调模型，并发布代码、检查点和数据以支持复现。</li>
+<li>模态是塑造情感相关输出剖面的最强因素。</li>
+<li>语言模型一致地产生比声学模型更高的情感/中性比率；声学表示则强烈偏向中性类别。</li>
+<li>任务效应相对较弱，但在不同情感类别上有所变化。</li>
+<li>存在显著的模态×任务交互，说明声学与语言表示对交际语境的响应方式不同。</li>
+<li>在所有情感维度上均观察到显著的说话人层面变异。</li>
+<li>Highlights 进一步指出：模态效应比任务相关效应更强且更一致；声学与语言模态产生系统性不同的概率分布。</li>
 </ul>
 <h2>一句话评价</h2>
-<p>该工作针对深层编码器声学细节衰减问题，提出可插拔的跨层注意力与不确定性驱动的编码器循环机制，在多个开源 ASR 模型和远场噪声场景中取得一致 WER 改善，具有较强的工程迁移价值，但完整消融、额外计算开销及更多细节仍需结合全文进一步评估。</p>
+<p>该研究通过概率化、多模态和任务化分析，揭示了日常德语语音中声学模型偏中性、语言模型情感更分散的系统差异，为更贴近真实交际场景的情感识别评估提供了重要提示。</p>
             </div>
         </div>
         
         <div class="paper-card">
             <h2 class="paper-title">
-                <a href="https://arxiv.org/abs/2612.38703" target="_blank">End-to-end Streaming Speaker-Attributed ASR for Continuous Audio</a>
+                <a href="https://arxiv.org/abs/2612.40611" target="_blank">Detecting Alzheimer's Disease from Speech with Whisper: Dual Acoustic-Linguistic Analysis and Contextual Coherence via Full-Transcript Prompting</a>
+            </h2>
+            <div class="paper-meta">
+                <span class="tag category-tag">Speech-based Alzheimer's Disease Detection / Speech Health Informatics</span>
+                <strong>ID:</strong> <span class="tag">2612.40611</span>
+                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.40611.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
+                <strong>Authors:</strong> Jinpeng Li, Wei-Qiang Zhang<br>
+                <div style="margin-top:5px"><span class="tag">Whisper</span><span class="tag">Alzheimer's Disease Detection</span><span class="tag">Full-Transcript Prompting</span><span class="tag">Transfer Learning</span><span class="tag">Dual Acoustic-Linguistic Analysis</span><span class="tag">Low-Resource Multilingual Speech</span><span class="tag">Speech Classification</span></div>
+            </div>
+            <div class="summary-section">
+                <h1>论文详细总结</h1>
+<h2>基本信息</h2>
+<ul>
+<li><strong>标题</strong>: Detecting Alzheimer's Disease from Speech with Whisper: Dual Acoustic-Linguistic Analysis and Contextual Coherence via Full-Transcript Prompting</li>
+<li><strong>作者</strong>: Jinpeng Li, Wei-Qiang Zhang (清华大学电子工程系)</li>
+<li><strong>投稿/来源</strong>: IEEE Journal of Biomedical and Health Informatics</li>
+</ul>
+<h2>核心痛点</h2>
+<ol>
+<li><strong>AD早期筛查的临床手段受限</strong>: CSF 分析、MRI、APOE 基因检测等存在成本高、需专业设备与人员、难以大规模推广等问题；MoCA 等认知量表需面对面施测，无法支持远程/大规模筛查。</li>
+<li><strong>语音信号的病理表现需双模态建模</strong>: AD 患者表现出具体名词减少、功能词增多、停顿更频繁且间隔更长、重复与发音错误增多等特征，需要同时刻画声学韵律与语言语义信息。</li>
+<li><strong>Whisper 的上下文碎片化问题</strong>: Whisper 以固定 30 秒窗口处理音频，长录音被切分为解码片段后再合并，导致跨片段语义上下文丢失，影响对 AD 的整体诊断判断。</li>
+<li><strong>低资源语言泛化困难</strong>: 如希腊语 ADReSS-M 仅有 8 条官方训练样本，跨语言迁移和极低资源场景仍是难题。</li>
+</ol>
+<h2>方法创新</h2>
+<ol>
+<li><strong>Full-Transcript Prompting (FTP) 策略</strong>: 用完整对话转录文本作为语义锚点，为分段语音处理建立跨片段的上下文连贯性，缓解 Whisper 的 contextual fragmentation。</li>
+<li><strong>双模态特征提取</strong>: 结合 Whisper 编码器的声学嵌入与基于转录文本的语言学分析，形成 acoustic-linguistic 双重判别。</li>
+<li><strong>保持架构不变的迁移学习</strong>: 直接利用 Whisper 预训练参数，不引入辅助层或外部结构改动，实现 architecture-preserving 的端到端适配。</li>
+<li><strong>多语言联合训练与增强微调</strong>: 提出多语言联合训练策略及 FTP-enhanced fine-tuning，提升跨语言泛化能力和低资源场景表现。</li>
+<li><strong>声学分段处理流水线</strong>: 用 Large Whisper 转录并获取解码片段，再以贪心策略合并至不超过 30 秒（丢弃短于 15 秒的尾段），最后用多数投票聚合片段预测。</li>
+<li><strong>声学特征分类基线网络</strong>: 参考 SUPERB 下游结构——Whisper 编码器输出经隐藏映射层（256 维）→ 均值池化 → 线性分类层，交叉熵损失训练。</li>
+</ol>
+<h2>实验设置与数据集</h2>
+<ul>
+<li><strong>ADReSSo</strong> (英语, 166 训练 / 71 测试, Cookie Theft 图片描述)</li>
+<li><strong>NCMMSC-AD</strong> (中文, 280 / 119, 多任务)</li>
+<li><strong>Ivanova</strong> (西班牙语, 226 / 57, 故事复述)</li>
+<li><strong>ADReSS-M</strong> (希腊语, 8 / 46, 图片描述, 真实低资源)</li>
+<li>所有音频统一下采样至 16 kHz；MCI 样本重分类为 AD 以适配二分类；实验先做 ADReSSo 单语基准，再做四语种跨语言对比。</li>
+<li>考察 Whisper 多个规模 (Tiny 39M / Base 74M / Small 244M / Medium 769M / Large 1.55B)。</li>
+</ul>
+<h2>主要实验结果</h2>
+<ul>
+<li><strong>ADReSSo</strong>: 85.92% 准确率、86.11% F1-score，为论文报告的 benchmark 结果。</li>
+<li><strong>参数配置上的相对提升</strong>: 在多种配置下相对性能提升 1.8%–11%。</li>
+<li><strong>ADReSS-M (低资源希腊语)</strong>: 聚合投票结果作为主要指标达 60.87% 准确率；最佳随机种子达到 67.39% 准确率。</li>
+</ul>
+<h2>一句话评价</h2>
+<p>该工作系统地挖掘了 Whisper 作为“声学特征提取器 + 转录引擎”的双重临床价值，并以轻量的 Full-Transcript Prompting 与架构保持式迁移学习来解决长对话上下文断裂问题；在 ADReSSo 上取得 85.92%/86.11% 的强劲结果，同时展示了跨语种低资源场景的可行性；是语音辅助 AD 早筛领域兼具方法创新与工程实用性的代表性研究之一。</p>
+            </div>
+        </div>
+        
+        <div class="paper-card">
+            <h2 class="paper-title">
+                <a href="https://arxiv.org/abs/2612.40385" target="_blank">From Zero-Shot to Fine-Tuned: Speech-in-Noise Intelligibility Benefits Across Open-Source Voice-Cloning Systems</a>
+            </h2>
+            <div class="paper-meta">
+                <span class="tag category-tag">Text-to-Speech (Voice Cloning & Speech-in-Noise Intelligibility)</span>
+                <strong>ID:</strong> <span class="tag">2612.40385</span>
+                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.40385.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
+                <strong>Authors:</strong> Yang Chao, Han Wang, Patti Adank, Josef Schlittenlacher<br>
+                <div style="margin-top:5px"><span class="tag">Voice Cloning</span><span class="tag">Speech-in-Noise Intelligibility</span><span class="tag">Text-to-Speech</span><span class="tag">Speaker-Specific Fine-Tuning</span><span class="tag">Automatic Speech Recognition</span><span class="tag">Speech Perception</span></div>
+            </div>
+            <div class="summary-section">
+                <h2>核心痛点</h2>
+<ul>
+<li>现有“克隆语音在噪声中比人类原声更可懂”的证据主要来自单一商业平台 ElevenLabs，其模型架构、训练过程和版本历史不透明，影响技术透明性与可复现性。</li>
+<li>既有研究要么用单一商业平台评测多个说话人，要么用多个开源系统但只评测单一目标说话人，难以判断克隆相关可懂度增益能否跨系统、跨说话人泛化。</li>
+<li>已有克隆语音可懂度研究几乎只采用 zero-shot 合成；说话人特定微调（speaker-specific fine-tuning）对噪声下语音可懂度的影响尚不清楚。</li>
+<li>传统 TTS 微调研究常用 clean speech 的 WER/CER 评估合成错误，但这类指标不能替代对噪声鲁棒性和 speech-in-noise intelligibility 的评估。</li>
+<li>需要匹配的人类原声–克隆语音对比，以区分合成本身与说话人差异对可懂度的贡献。</li>
+</ul>
+<h2>方法创新</h2>
+<ul>
+<li>系统比较四种开源语音克隆系统：Fun-CosyVoice3、XTTS-v2、F5-TTS 和 Fish Audio，覆盖 10 名目标说话人和 4 个噪声水平。</li>
+<li>在每个系统内部对比 zero-shot 与 speaker-specific fine-tuning 两种克隆策略，在相同预训练模型下控制参数更新，考察对说话人特征保持和噪声下可懂度的影响。</li>
+<li>使用自动语音识别（ASR）进行大规模可懂度评估，并报告其结果与人类听者数据具有高一致性。</li>
+<li>同时计算说话人相似度和自然度等克隆质量指标，用于解释可懂度变化。</li>
+<li>关注 matched human–clone 的 speech-in-noise intelligibility，而非仅 clean speech 的 WER/CER，更贴近日常噪声沟通和听力学评估场景。</li>
+</ul>
+<h2>实验结果</h2>
+<ul>
+<li>克隆语音在噪声中总体上比匹配的人类原声更可懂；原本可懂度较低的说话人获得更大的可懂度增益。</li>
+<li>Fun-CosyVoice3 在两种克隆策略下均取得最大增益：zero-shot 最高 16.2%，fine-tuning 最高 11.9%。</li>
+<li>与 zero-shot 相比，fine-tuning 仅对 XTTS-v2 显著提升可懂度，最高提升 8.3%；XTTS-v2 预训练数据集最小，可能因说话人相似度和自然度等克隆质量大幅提升。</li>
+<li>对预训练数据规模更大的系统，fine-tuning 维持或小幅提升原本较高的 zero-shot 克隆质量，但对可懂度影响有限（F5-TTS）或显著下降（Fish Audio 最高 3.3%，Fun-CosyVoice3 最高 4.6%）。可能原因是更贴近目标说话人特征会削弱克隆相关的可懂度增益。</li>
+<li>应用启示：大规模预训练系统适合用于个性化/辅助沟通中的 zero-shot 可懂度增强；说话人特定微调更适合需要精确复现特定说话人特征的语音感知研究和听力学评估。</li>
+</ul>
+<h2>一句话评价</h2>
+<p>该文系统比较多个开源语音克隆系统、多个目标说话人和 zero-shot/微调两种策略下的噪声下可懂度，表明克隆语音总体可提升可懂度，但增益高度依赖系统、说话人和微调策略，为辅助沟通与听力学评估中的克隆语音使用提供了更透明、可复现的证据。</p>
+            </div>
+        </div>
+        
+        <div class="paper-card">
+            <h2 class="paper-title">
+                <a href="https://arxiv.org/abs/2612.39974" target="_blank">SpeechReader: Text LLMs Understand, Edit, and Generate Speech without Ever Hearing It</a>
+            </h2>
+            <div class="paper-meta">
+                <span class="tag category-tag">Speech Representation & Speech LLM (zero-shot speech understanding, editing, and synthesis with frozen text LLMs)</span>
+                <strong>ID:</strong> <span class="tag">2612.39974</span>
+                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.39974.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
+                <strong>Authors:</strong> Yi-Jen Shih, Haohe Liu, Puyuan Peng, David Harwath, Abdelrahman Mohamed<br>
+                <div style="margin-top:5px"><span class="tag">Speech LLM</span><span class="tag">SpectroText</span><span class="tag">语音表示 (Speech Representation)</span><span class="tag">Frozen Text LLM</span><span class="tag">语音编辑 (Speech Editing)</span><span class="tag">Zero-shot Voice Cloning</span><span class="tag">Training-free Adaptation</span><span class="tag">Interpretability</span><span class="tag">Acoustic-Phonetic Knowledge</span></div>
+            </div>
+            <div class="summary-section">
+                <h1>SpeechReader: Text LLMs Understand, Edit, and Generate Speech without Ever Hearing It</h1>
+<h2>论文基本信息</h2>
+<ul>
+<li><strong>机构</strong>: The University of Texas at Austin; FAIR, Meta Superintelligence Labs</li>
+<li><strong>作者</strong>: Yi-Jen Shih, Haohe Liu, Puyuan Peng, David Harwath, Abdelrahman Mohamed</li>
+<li><strong>时间</strong>: 2026年12月24日 (arXiv:2612.39974v1)</li>
+<li><strong>Demo</strong>: https://atosystem.github.io/SpeechReader-Demo</li>
+</ul>
+<h2>核心痛点</h2>
+<ol>
+<li><strong>现有 Speech LLM 的适配代价高</strong>: 主流方案把 text LLM 改造适配到语音表示上，需要大量配对数据和训练算力，且常常<strong>损害底层 text LLM 的原有能力</strong>（推理、工具使用、agent harness 等）。</li>
+<li><strong>语音表示在“完整性 (completeness)”与“可读性 (readability)”之间严重权衡</strong>:</li>
+<li><strong>高完整性但不可读</strong>: spectrogram、SSL 特征、神经音频编解码器 token 保真度高，但其数值对原始模型之外没有语义，人和文本 LLM 都无法直接解读，必须训练任务专用 head 或微调 LLM。</li>
+<li><strong>可读但完整性差</strong>: 带副语言标签/声音描述的 transcript 能零样本被文本 LLM 处理，但覆盖范围限于预定义类别，标签（如 happy）声学上欠指定，粒度停留在话语/词级，无法刻画 phone 级的音高、响度、时长变化。</li>
+<li><strong>混合表示</strong>: 词和粗粒度韵律留在文本，其余声学用学习得到的 embedding/token，LLM 只能知道“说了什么”，不知道“怎么说的”。</li>
+<li><strong>解释性缺失</strong>: 声学证据被编码在隐变量中，模型输出背后的依据不透明。</li>
+</ol>
+<h2>方法创新</h2>
+<h3>核心思想</h3>
+<p><strong>不从“适配 LLM 到语音”出发，而是把语音“适配”成 LLM 原生能读的纯文本。</strong> 灵感来自 phoneticians 数十年构建的“spectrogram reading”（谱图直读）知识体系：元音靠 formant 频率区分、塞音靠 burst 和 VOT、擦音靠噪声频谱，音高/时长/响度承载语调与重音。</p>
+<h3>SpectroText: 纯文本声学-语音学表示</h3>
+<ul>
+<li>编码器由<strong>现成工具与模型</strong>拼接构成，从谱图中提取 phones、pitch、loudness、formants、spectral envelope。</li>
+<li>输出为<strong>每个 phone 一行</strong>的纯文本序列，所有量都用<strong>标准物理单位</strong>标注：时长 duration、音高 f0（含起止/范围）、响度 L、频谱形状 F（formant 变化）等，例如 <code>54 b L=39 # black</code>、<code>85 l f0=196&gt;211 L=57 F=470&gt;770,1100&gt;1310,3150</code>。</li>
+<li>既保留谱图级别的完整性（低失真），又具备 transcript 级别的可读性。</li>
+</ul>
+<h3>解码器 (Decoder)</h3>
+<ul>
+<li>通过<strong>重建任务训练</strong>，可从任意 SpectroText 合成语音，保留语言内容、时序与大部分声学属性，实现“文本 → 语音”的闭环。</li>
+<li>结构上延续 codec 的 encoder–decoder 范式，但<strong>把瓶颈约束为固定、完全指定语法的文本</strong>，并用标准声学测量替代学习式编码器。</li>
+</ul>
+<h3>冻结文本 LLM 的使用方式</h3>
+<ul>
+<li>输入：SpectroText + 指令 + syntax definition + 可选 few-shot 示例或 learned skill。</li>
+<li>输出：文本答案（理解任务）或修改后的 SpectroText（编辑/生成任务），再由解码器合成为语音。</li>
+<li><strong>全程无需微调</strong>，因此完整保留 LLM 的推理能力、工具使用能力和既有 agent 生态。</li>
+<li>示例：DeepSeek-V4-Pro 通过延长 phone 时长、抬高音高和响度来实现对单词 ‘black’ 的强调。</li>
+</ul>
+<h3>三层可解释性</h3>
+<ol>
+<li><strong>表示层</strong>: SpectroText 每个测量都描述一个 phone/停顿/整句，人类可直接阅读。</li>
+<li><strong>推理层</strong>: LLM 以文本方式逐步应用声学-语音学知识，过程可被跟踪。</li>
+<li><strong>技能层</strong>: 任务技能以纯文本写出并 grounded 在声学知识上，可被人工检查与验证。</li>
+</ol>
+<h3>新任务: 多轮反馈语音编辑</h3>
+<p>模拟真实用户——很难一次说清想要多大的编辑量，但能判断结果“过头了”还是“还不够”。用户在数轮交互中用<strong>相对反馈</strong>引导 LLM 逼近隐藏目标，这是以往 speech LLM 难以处理的场景。</p>
+<h2>实验结果</h2>
+<ul>
+<li><strong>测试模型</strong>: 5 个前沿文本 LLM（4 个开源权重 + 1 个闭源 GPT-6 Astra）。</li>
+<li><strong>语音理解 (MMAU test-mini)</strong>: 零样本准确率 72.9%–83.7%；GPT-6 Astra 的 83.7% 超过所有被评估的开源 speech LLM（最高 80.9%）。</li>
+<li><strong>语音编辑 (SpeechEditBench)</strong>: 在 compositional edits 上分别超过最佳闭源与开源 speech LLM <strong>6.9 和 10.4 个百分点</strong>；prosody edits 成功率 93%–96%，而已发表 speech LLM 最高仅约 66%。</li>
+<li><strong>零样本声音克隆 (Seed-TTS-eval)</strong>: learned skill 将 WER 从 <strong>28.6% 降到 5.4%</strong>；四个开源 LLM 的 WER 普遍下降 2–5 倍，达到 5.4%–6.3%。</li>
+<li><strong>少样本 / 技能增益</strong>: few-shot prompting 与 learned skills 均可进一步提升，MMAU test-mini 最高再提升 4.4 个百分点。</li>
+<li><strong>消融与 scaling 分析</strong>: 文本 LLM 的<strong>声学-语音学知识水平可预测其 SpectroText 性能</strong>，说明 SpeechReader 会随文本 LLM 的进步而自然受益（“LLM 越强，读谱越准”）。</li>
+</ul>
+<h2>贡献总结</h2>
+<ol>
+<li><strong>新范式</strong>: 不改 LLM 改语音 —— 谱图转 SpectroText + 重建解码器，让冻结文本 LLM 无需微调即可“听”和“说”，完整性远超 rich transcript。</li>
+<li><strong>广泛泛化</strong>: 覆盖理解、编辑、声音克隆三大公开基准 + 新提出的多轮反馈编辑任务；并证明 zero-shot / few-shot / learned skill 等免训练适配技术可直接迁移到语音。</li>
+<li><strong>机理分析</strong>: 消融与 scaling 研究表明收益来源是 LLM 自身的声学-语音学知识，且 pipeline 全程人类可读、可解释。</li>
+</ol>
+<h2>一句话评价</h2>
+<p>SpeechReader 用一份人类可读、物理单位标注的纯文本“谱图说明书”(SpectroText) 加一个重建解码器，把语音问题转化成文本 LLM 最擅长的文本编辑问题，从而让从未“听过”音频的冻结前沿文本 LLM 在语音理解、语音编辑和声音克隆上零样本超越专门的 speech LLM，同时免微调、不损伤原模型能力、并具备三层可解释性——是一篇范式转换（adapt speech to LLM, not LLM to speech）且工程闭环完整的工作。</p>
+            </div>
+        </div>
+        
+        <div class="paper-card">
+            <h2 class="paper-title">
+                <a href="https://arxiv.org/abs/2612.41034" target="_blank">Is Explicit Phonetic Knowledge Worth It for Whisper? Cue Weighting and Knowledge Injection for the Korean Lenis-Aspirated-Fortis Contrast</a>
             </h2>
             <div class="paper-meta">
                 <span class="tag category-tag">Speech Recognition</span>
-                <strong>ID:</strong> <span class="tag">2612.38703</span>
-                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.38703.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
-                <strong>Authors:</strong> Abhinav Jain, Soumyajit Mitra, Prabhat Pandey, Mohamed Rizwan Khan, K V Vijay Girish<br>
-                <div style="margin-top:5px"><span class="tag">Speaker-Attributed ASR</span><span class="tag">Streaming ASR</span><span class="tag">Speech LLM</span><span class="tag">Online Speaker Enrollment</span><span class="tag">Serialized Output Training</span><span class="tag">Long-form Transcription</span><span class="tag">Direct Preference Optimization</span></div>
+                <strong>ID:</strong> <span class="tag">2612.41034</span>
+                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.41034.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
+                <strong>Authors:</strong> Joon Park, Geonhwi Hwang<br>
+                <div style="margin-top:5px"><span class="tag">Whisper</span><span class="tag">Korean lenis-aspirated-fortis contrast</span><span class="tag">Voice Onset Time (VOT)</span><span class="tag">F0 / pitch cue weighting</span><span class="tag">Phonetic knowledge injection</span><span class="tag">Forced-choice scoring</span><span class="tag">Auxiliary task / F0 adapter</span><span class="tag">Korean ASR error analysis</span><span class="tag">Character Error Rate (CER)</span></div>
             </div>
             <div class="summary-section">
-                <h1>SPARC：面向连续音频的端到端流式说话人归属 ASR</h1>
+                <h1>论文总结：Is Explicit Phonetic Knowledge Worth It for Whisper?</h1>
 <h2>一、核心痛点</h2>
+<ul>
+<li><strong>显式语音学知识是否还有增益</strong>：现代大规模语音识别器（Whisper 直接 log-Mel 谱图 → 文本，不用发音词典或音素单元，680,000 小时弱监督数据）在训练中没有使用任何显式语音学知识。如果模型已从数据中学到语音学家所知的规律，显式知识就无从增益；若没有，则可能在稀有或歧义输入上有帮助。这是一个悬而未决的问题。</li>
+<li><strong>韩语三向对立是理想测试案例</strong>：韩语区分 lenis（ㄱ /k/）、aspirated（ㅋ /kʰ/）、fortis（ㄲ /k͈/）三类塞音/塞擦音（例：달 tal ‘月’ / 탈 tʰal ‘面具’ / 딸 t͈al ‘女儿’）。词首三者均清音，对立在于喉部特征（非清浊）。谚文拼写用不同字母标记三类，而 Whisper 输入中并无独立 F0 通道，因此正确写出这些字母必须从声学线索或上下文恢复该对立。</li>
+<li><strong>音变现象</strong>：首尔韩语中，短语首位的 lenis–aspirated 区别正从 VOT（很多语言中区分塞音类别的线索）转向后接元音的 F0；VOT 差异在年轻说话人（尤其女性）中已减小甚至完全重叠。首尔听者主要依赖 F0 做 lenis 判断，而带词汇音高的 Kyungsang 方言听者给 F0 权重更低。</li>
+<li><strong>既有神经范畴化实验的局限</strong>：以往研究只呈现单一连续统（如 /l/–/r/ 连续统、英语 VOT 连续统），并通过转写或输出概率作为反应，无法给出<strong>两个线索的相对权重</strong>。</li>
+<li><strong>研究问题（RQ1–RQ4）</strong>：</li>
+<li>RQ1：Whisper 的韩语错误中有多少是 lenis–aspirated–fortis 系列内混淆，分布在何处？</li>
+<li>RQ2：纯文本 LLM 纠正器能修好其中多少？</li>
+<li>RQ3：预训练 Whisper 在 lenis 与 aspirated 首音二选一时，对 VOT 与 F0 各给多少权重？</li>
+<li>RQ4：微调时加入塞音类别辅助任务或 F0 输入是否能降低目标错误率，代价如何？</li>
+</ul>
+<h2>二、方法创新</h2>
 <ol>
-<li><strong>真实场景要求实时回答“谁在什么时间说了什么”</strong>：连续音频流中的 SA-ASR（Speaker-Attributed ASR）需要处理重叠语音、把每个识别出的词归属到具体说话人，并在没有固定结尾的长录音中保持说话人标签一致，同时还要保持低延迟（延迟必须低）。</li>
-<li><strong>现有系统多为离线短音频假设</strong>：大多数 SA-ASR 假设输入是经过离线处理的短音频，并且已经预先切分好。</li>
-<li><strong>长录音场景的两种妥协</strong>：</li>
-<li>长录音进行短段独立解码时，跨段说话人标签不一致，必须依赖事后聚类、拼接或对齐来修复；这些修复本质上都只能离线进行。</li>
-<li>单次解码整个长录音又不可行：25 Hz 帧率下，1 小时音频需要超过 100K tokens 的上下文；KV cache 会随序列长度线性增长，因此计算量、显存占用和决定首 token 延迟的 prefill 都会随已处理时长增加而变大。同时，可用上下文明显短于标称长度，长上下文中段的注意力较弱，所以名义上的大窗口实际收益低于预期。</li>
-<li><strong>流式方案要么无法扩展，要么精度明显下降</strong>：SP-SURT 从短音频扩展到长音频后性能明显下降；JEDIS-LLM 依赖离线 VAD 与强制对齐；VibeVoice-ASR-Streaming 保留全部历史，因此只支持约 8 分钟；VibeVoice-ASR 可以离线一次解码 60 分钟，但不支持流式，而且时长受模型上下文限制。</li>
+<li><strong>双线索网格 + 强制选择评分（forced-choice scoring）</strong>：同时变化 VOT 与 F0（而非单一连续统），对两种拼写（lenis/aspirated）都打分，从而直接读出两线索的<strong>相对权重</strong>。该方法<strong>无需训练、无需人类听者</strong>，可应用于任何对转写结果赋概率的识别器；可在把某线索“作为知识注入”之前先测量模型对该线索已赋予的权重。</li>
+<li><strong>四层评测设计</strong>：2 个引擎（Whisper large-v3、large-v3-turbo 的 MLX 转换）× 2 种音频条件（干净；按语音帧 SNR 5 dB 的 babble 噪声），共四个 utterance-layer。babble 由四位 Zeroth-Korean 训练说话人叠加，其文本与任何开发/测试参考无精确匹配亦无字符 8-gram 重叠。</li>
+<li><strong>文本-only LLM 纠正器</strong>：gemini-3.8-flash（低 thinking，较强）与 gemini-3.5-flash-lite（较便宜），温度 0；判分模型 typesafe/jev-1.14-20261014；所有调用在 2026-10-26。用于量化“上下文可修复”的比例。</li>
+<li><strong>两种知识注入路线（RQ4）</strong>：</li>
+<li>通过输出单元/辅助任务：塞音类别（lenis/aspirated/fortis）辅助头；</li>
+<li>通过额外输入通道：F0 适配器（adapter）；</li>
+<li>在 10 小时语音上微调 whisper-small，每条件 3 次训练重复。</li>
+<li><strong>无人工标注的声学测量流程</strong>：Montreal Forced Aligner（韩语模型/词典）对齐干净音频，取元音前的塞音/塞擦音起音作为 token，按表层发音标注三类；VOT 由释放到浊音起始（基于频带能量与周期性，不测 voicing lead，故闭音期浊化的 token VOT 近 0 ms），第二测量器为 AutoVOT；F0 取浊音起始后 10–30 ms 的中位数（Parselmouth），转半音（re 100 Hz），并按说话人用元音中点 F0 的均值/标准差标准化。</li>
+<li><strong>自动化测量校验</strong>：两测量器在 12,257 个开发/训练 token 上平均绝对差 14.3 ms、Pearson r = 0.74（5,850 测试 token：14.3 ms, r = 0.73），95% 一致性界限 −31.4 至 45.4 ms（约为缩放第 6 节线索权重的 VOT 标准差 22.8 ms 的三倍）；并复现了语音学文献中的四种模式（停顿后 fortis 的 VOT 短于 lenis；lenis 与 aspirated 的 VOT 重叠；起始 F0 分离 lenis 与 aspirated；元音间 lenis 的闭音期浊化）。</li>
 </ol>
-<h2>二、方法创新（SPARC: Streaming sPeaker-Attributed Recognition for Continuous audio）</h2>
-<h3>1. 分块解码与可调精度–延迟权衡</h3>
+<h2>三、数据与实验设置</h2>
 <ul>
-<li>把波形切分为 n 个连续且不重叠的 chunk [C1, …, Cn]，每个 chunk 用帧率 fr = 25 Hz 编码。</li>
-<li><strong>紧凑左上下文</strong>：编码器只以 Ci 之前最后 δ = 5 s 的音频作为条件，这段音频可横跨多个历史 chunk；系统只向前传递这个固定大小的上下文，因此既不会重复计算，也不会让声学历史不断增长。</li>
-<li>通过改变 chunk 长度，可以直接调节精度与延迟之间的权衡。</li>
+<li><strong>Zeroth-Korean</strong>：51.6 h 训练（22,263 句，105 说话人，3,000 句文本）、1.2 h 测试（457 句，10 说话人），CC BY 4.0。</li>
+<li><strong>FLEURS</strong>：韩语翻译自 FLoRes-101 句子（源自英文维基百科，第 5 节的 LLM 可能在预训练中见过）；取 382 条测试句。</li>
+<li><strong>测试集</strong>：457 条 Zeroth-Korean + 382 条 FLEURS 测试句。</li>
+<li><strong>防泄漏筛选（微调前）</strong>：Zeroth-Korean 重复使用提示句（457 条测试句中有 456 句也出现在训练部分）；因此移除 9,127 条训练句（含所有含测试句的句子、开发说话人与开发句、用于构造 babble 的句子），剩余 13,136 句 / 82 说话人 / 30.5 h / 2,372 个不同句子（平均每句读 5.54 遍）。FLEURS 测试句未出现在 Zeroth-Korean 训练部分。开发集 = FLEURS dev 句 + 不在测试说话人与测试句中的 Zeroth-Korean 训练句；所有调参与选择仅用开发数据。</li>
+<li><strong>解码设置</strong>：贪心解码，温度 0，无 fallback/拒绝阈值，不以上文文本作条件，语言设为韩语。</li>
+<li><strong>归一化与 CER</strong>：Unicode NFC、拉丁字母小写化、去标点与符号（数字间的句点/逗号保留）、空白折叠并去首尾空白（关键：Whisper 几乎总在转写前加前导空格）；CER = 总 Levenshtein 距离 / 参考字符总数（含空格）。</li>
+<li><strong>测量集规模</strong>：开发+训练测量集 1,162 句 / 102 说话人；测试集 8,384 个 token（FLEURS 无说话人标签，而 F0 标准化需要说话人信息，故测试测量仅用 Zeroth-Korean）。仅干净音频做声学测量（babble 含他人 F0）。</li>
 </ul>
-<h3>2. 话语级（utterance-based）序列化输出</h3>
+<h2>四、主要结果</h2>
 <ul>
-<li>每个 chunk 的内容表示为按起始时间排序的话语序列 Ui = [U1_i, …, UL_i]，从而消除排列歧义；每条话语内部说话人一致，以静音为边界，并携带 (s, b, e, T)，即说话人标签、起止帧和文本。</li>
-<li>词的归属规则是“在某词结束的那个 chunk 中输出该词”；跨块话语会被切分到相邻 chunk。</li>
-<li><strong>线性化流式生成</strong>：固定生成顺序为 s → T → b → e，即先输出说话人，再输出文本、起始帧、结束帧；每个元素都以前面已生成的内容为条件，训练时使用 teacher forcing。</li>
-<li>相比 speaker-based FIFO（需要整段内容，因而只能离线）和 t-SOT（虽可流式，但属性信息较弱），该方案输出包含说话人、文本和时间戳的丰富 utterance-based FIFO 结构。</li>
+<li><strong>RQ1（错误量级）</strong>：四组引擎/噪声条件下，系列内混淆仅占 Whisper 字符错误的 <strong>0.58–1.01%</strong>；即使全部修好，CER 最多只降 <strong>0.13 个百分点</strong>——这是显式知识可带来增益的硬上限。</li>
+<li><strong>RQ2（LLM 纠正器）</strong>：纯文本纠正器在 157 个混淆中修好 <strong>81 个</strong>（约一半）；事后统计中引入 2 个新错误；对产生非词（non-word）的混淆修复比例高于产生真实词（real word）的混淆，后者只有句子上下文才能暴露。</li>
+<li><strong>RQ3（线索权重）</strong>：确认性实验中，三个预训练 Whisper 模型（large-v3、large-v3-turbo、small）都给出 <strong>F0 权重大于 VOT</strong>，F0 权重分别为 <strong>0.61、0.61、0.66</strong>，与首尔听者的线索权重顺序一致——即 Whisper 已从数据中学到了语音学本可提供的线索权重。</li>
+<li><strong>RQ4（知识注入）</strong>：塞音类别辅助任务、F0 输入两种注入形式都<strong>未可检测地降低</strong>目标错误率；每条件 3 次训练重复下，所有决策区间都排除了高于 <strong>4.6% 的相对降幅</strong>，因而也排除了预先设定为“最小关注效应”的 <strong>20% 相对降幅</strong>。</li>
+<li><strong>方法论结论</strong>：forcing-choice 评分不需训练、不需听者，可对任何赋概率的识别器测量“某线索在作为知识注入之前，模型已赋予它多少权重”。</li>
+<li><strong>代码/刺激列表/分析计划</strong>：https://doi.org/10.5281/zenodo.25226881</li>
 </ul>
-<h3>3. 滑动上下文窗口 + 在线注册（Online Enrollment）</h3>
-<ul>
-<li>使用固定的 8K token 滑动窗口，保留最近 N 个 chunk，移除更早的 chunk，以避免上下文线性膨胀。</li>
-<li><strong>关键创新是让说话人身份在窗口滑动后仍能延续</strong>：当某个窗口被解码后，系统为每个说话人挑选一条代表性话语，并把对应的编码器输出切片作为注册向量 zk 保存在 E = {(k, zk)} 中，再把它加入后续所有窗口的 system prompt，从持久保存的证据中重新确定身份。</li>
-<li>整个过程不依赖外部说话人模型、聚类或离线对齐，也不需要事后融合或协调。</li>
-<li>第一个窗口不携带注册信息（E 为空），之后 E 随说话人发现逐条增长。</li>
-</ul>
-<h3>4. 训练配方</h3>
-<ul>
-<li>约 115k 小时模拟多说话人音频（大规模合成多说话人语料）。</li>
-<li>采用多任务监督，包括部分注册（partial enrollment）任务，让模型学会利用注册信息。</li>
-<li>在模型自身的连续推理输出上做直接偏好优化（DPO），形成闭环自我改进。</li>
-</ul>
-<h2>三、实验结果</h2>
-<ul>
-<li><strong>全长度 AMI 录音（流式、低延迟）</strong>：cpWER 相比此前端到端流式系统降低超过一半，IHM-Mix 为 <strong>31.9%</strong>，SDM 为 <strong>44.7%</strong>。</li>
-<li><strong>短话语组（utterance-group）AMI 刷新 SOTA</strong>：<strong>12.3%</strong>（IHM）与 <strong>17.9%</strong>（SDM）。</li>
-<li><strong>Fisher</strong>：单端到端模型即超越最强的离线系统。</li>
-<li>结论：SPARC 是单一端到端模型，在低延迟下同时兼顾长录音（任意长度）一致性、重叠语音转录与词级说话人归属。</li>
-</ul>
-<h2>四、一句话评价</h2>
-<p>SPARC 用“分块流式 + 8K 滑动窗口 + 由模型自身输出驱动的在线说话人注册 + DPO 自蒸馏”这套轻量但完整的组合，在不引入任何外部说话人模型或离线聚类的前提下，首次实现真正可扩展、低延迟、长录音说话人标签一致的端到端 SA-ASR，并把流式 cpWER 降到此前流式系统的一半以下。</p>
+<h2>五、一句话评价</h2>
+<p>一项以否定结果为核心、但方法论价值突出的严谨因果性诊断研究：它把“显式语音学知识是否值得”从一个笼统口号拆解为可量化的上限（≤0.13 pp CER）与可证伪的效应量界（决策区间排除 &gt;4.6% 相对降幅），并贡献了一个零训练成本、可用于任何概率式识别器的 forced-choice 线索权重探针，结果显示预训练 Whisper 已自发获得与首尔听者同序的 F0 优先线索权重，故额外注入语音学知识在此任务上几乎没有可测收益。</p>
             </div>
         </div>
         
         <div class="paper-card">
             <h2 class="paper-title">
-                <a href="https://arxiv.org/abs/2612.38633" target="_blank">VOX: Language Models Speak in Waveforms</a>
+                <a href="https://arxiv.org/abs/2612.40932" target="_blank">SherryOmni: How Far Can One GPU Take You? Parameter-Efficient Adaptation of Qwen4 for Spoken Dialogue</a>
             </h2>
             <div class="paper-meta">
-                <span class="tag category-tag">Text-to-Speech</span>
-                <strong>ID:</strong> <span class="tag">2612.38633</span>
-                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.38633.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
-                <strong>Authors:</strong> Albert Du, Yanqing Liu<br>
-                <div style="margin-top:5px"><span class="tag">Zero-Shot TTS</span><span class="tag">Raw Waveform Generation</span><span class="tag">Autoregressive Language Model</span><span class="tag">Flow Matching</span><span class="tag">Tokenizer-Free / Vocoder-Free</span><span class="tag">x-prediction 大 Patch 预测</span><span class="tag">多分辨率层次细化</span><span class="tag">KV-Cache 与动态停止</span><span class="tag">WavLM REPA / 表示对齐</span><span class="tag">说话人解耦条件</span></div>
+                <span class="tag category-tag">Speech-Language Models / Spoken Dialogue</span>
+                <strong>ID:</strong> <span class="tag">2612.40932</span>
+                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.40932.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
+                <strong>Authors:</strong> José Carlos García Ortega, Marta Barea-Sepúlveda<br>
+                <div style="margin-top:5px"><span class="tag">Spoken dialogue</span><span class="tag">Parameter-efficient adaptation</span><span class="tag">Speech-language models</span><span class="tag">Streaming speech synthesis</span><span class="tag">Qwen4-35B-A3B</span><span class="tag">Knowledge distillation</span><span class="tag">NVFP4</span><span class="tag">vLLM-Omni</span></div>
             </div>
             <div class="summary-section">
-                <h2>基本信息</h2>
-<ul>
-<li><strong>论文标题</strong>: VOX: Language Models Speak in Waveforms</li>
-<li><strong>作者</strong>: Albert Du（Independent Researcher）、Yanqing Liu（Microsoft）</li>
-<li><strong>核心定位</strong>: 面向零样本 TTS 的单阶段（single-stage）<strong>原始波形（raw waveform）自回归语言模型</strong>框架，让预训练文本 LLM（Qwen3-4B）直接“说出” 24 kHz 原始波形。</li>
-</ul>
-<h2>核心痛点</h2>
-<p>现有零样本 TTS 的主流范式大多仍依赖两阶段流水线：</p>
-<ol>
-<li><strong>离散神经编解码器 LM</strong>（如 VALL-E、CosyVoice 系）：存在量化瓶颈（quantization bottleneck）与多码本序列膨胀（multi-codebook sequence inflation）。</li>
-<li><strong>连续 mel / latent flow-matching</strong>（如 E2/F5-TTS）：仍需要独立训练的神经声码器（vocoder），其重建伪影无法端到端修正。</li>
-<li><strong>第一代原始波形 TTS</strong>（WavTTS、BareWave、WavFlow）：虽已去除声码器，但使用非自回归（NAR）扩散/DiT 结构，存在三大结构性限制：</li>
-<li><strong>与统一多模态 LLM 架构不兼容</strong>：全句双向 NAR 无法插入统一的 decoder-only LLM 中联合训练；</li>
-<li><strong>NAR 缺乏灵活性，且整句计算量按平方增长</strong>：需要预先估计时长（损害韵律、停顿、语速），无法使用 KV-Cache，无法流式或开放式生成，并且整句注意力的计算量按 O(L²) 增长；</li>
-<li><strong>patch 粒度、单分辨率与频谱监督瓶颈</strong>：WavTTS 为 160 samples @16 kHz（100 Hz），BareWave 为 768 samples @24 kHz（31.25 Hz），平坦单分辨率 Transformer 难以同时兼顾长程语义与高频谐波相位（导致擦音发闷、瞬态模糊、patch 边界伪影）。</li>
-</ol>
-<p>作者据此提炼出大 patch 原始波形 LM 的<strong>“三堵墙”（Three Walls）</strong>：
-- <strong>Wall 1：语义–相位鸿沟</strong>（semantic–phase gap）
-- <strong>Wall 2：频率–分辨率瓶颈</strong>（frequency–resolution bottleneck）
-- <strong>Wall 3：说话人–上下文纠缠</strong>（speaker–context entanglement）</p>
-<h2>方法创新</h2>
-<p><strong>总体思路</strong>：延续 Next Tokens Denoising（Dragon-FM）的“块间因果自回归 + 块内并行 flow matching”范式，但把它从 12.5 Hz FSQ codec 块直接提升到 <strong>24 kHz 原始波形空间</strong>，彻底取消神经 codec 与 vocoder；同时借鉴像素空间生成（JiT 的 large-patch x-prediction、PixelDiT/PixelDiT2 的分层细化与表示对齐）的思想。</p>
-<ol>
-<li><strong>统一的 AR/NAR 混合架构</strong>：</li>
-<li>36 层 Qwen3-4B 作为骨干，采用 Hybrid Causal-Blockwise Attention（混合因果-块内双向注意力）；</li>
-<li><strong>块间</strong>：因果自回归，可复用完整 KV-Cache，每个 chunk 为 2 秒（48 patches × 1,024 samples @24 kHz，即 24 Hz token rate），并配有<strong>动态停止头（Dynamic Stop Head, p_stop）</strong>；</li>
-<li><strong>块内</strong>：双向 x-prediction flow matching，并行预测整块 2 秒波形，采用 Midpoint ODE（默认 32 NFE = 16 步二阶 Midpoint，每步 2 NFE）+ SWA。</li>
-<li>有效解码速率为每 2 秒 chunk 有 NNFE 次 ODE 函数评估（批处理 CFG）→ 每秒 NNFE/2 次串行 LLM pass（16 NFE 时 8 passes/s，32 NFE 时 16 passes/s），且可随推理预算灵活调节，而不会丢弃任何声学信息。</li>
-<li><strong>时–频解耦设计（Time–Frequency Decoupling）</strong>，逐一应对这三堵墙：</li>
-<li><strong>频率轴（应对 Wall 2）</strong>：双分辨率原始波形层次结构。24 Hz <strong>Semantic Backbone</strong> 负责语义规划；96 Hz <strong>Harmonic Refiner</strong> 做 4× 上采样（256 samples/frame），并通过门控的原始状态融合与高频门控，在原始波形坐标中完成谐波与高频细节合成。</li>
-<li><strong>流时间轴（应对 Wall 1）</strong>：<strong>Acoustic Grounding</strong> + <strong>早时 WavLM REPA</strong>——冻结 Wave Encoder 与时间条件输入经残差投影进入 LLM；Layer-12 中间表示与 WavLM 特征对齐，且仅在<strong>早期扩散时间</strong>激活门控（早时锚定音素形成，避免干扰后续声学细节）。</li>
-<li><strong>说话人轴（应对 Wall 3）</strong>：<strong>晚时说话人监督（Late-Time Lspk）</strong> + <strong>解耦的说话人条件</strong>——冻结 L2 归一化的 ECAPA-TDNN 256 维说话人嵌入，经零初始化投影注入两阶段，且干净说话人 prompt 嵌入与噪声输入解耦。</li>
-<li><strong>无 Tokenizer / 无 Vocoder / 可解释的实证规律</strong>：论文通过受控消融发现多分辨率原始波形细化与全局说话人条件之间严格正交（SIM-O 从 0.56 提升到 0.65，WER 从 3.52% 降至 2.92%）。</li>
-</ol>
-<h2>实验结果</h2>
-<ul>
-<li><strong>训练数据</strong>：Emilia 语音 100K 小时。</li>
-<li><strong>Seed-TTS-Eval (EN)，默认 32 NFE，直接输出 24 kHz 原始波形</strong>：<strong>WER 2.59%、SIM-O 0.66、UTMOS 3.89</strong>。</li>
-<li><strong>LibriSpeech-PC test-clean</strong>：<strong>WER 3.09%、SIM-O 0.648、UTMOS 3.96</strong>。</li>
-<li><strong>关键消融结论</strong>：</li>
-<li>多分辨率细化与全局说话人条件正交，二者叠加显著提升相似度并同时降低 WER（SIM-O +0.09、WER −0.60%）；</li>
-<li>量化了原始空间 ODE 的不变量：<strong>低 t 阶段承载音素预算（early-time gating）</strong>、<strong>干净 prompt 嵌入解耦</strong>是必要条件；</li>
-<li>建立了<strong>首个 AR Waveform Space 基准</strong>。</li>
-<li><strong>效率视角</strong>：24 Hz token rate 相对 16 kHz WavTTS 帧率降低 4.17×（patch 维度大 6.4×），相对 24 kHz BareWave 粗 1.33×，显著缩短序列长度、注意力开销与 KV-Cache 占用。</li>
-</ul>
-<h2>一句话评价</h2>
-<p>VOX 把“块间因果 AR + 块内 flow matching”直接推进到 24 Hz / 1,024-sample 的 24 kHz 原始波形空间，用 24 Hz 语义骨干 + 96 Hz 谐波细化器与时–频解耦的三墙诊断方案，首次让预训练文本 LLM 在不使用 codec、不使用 vocoder、不使用时长预测器的前提下自回归“发声”，并以 2.59% WER、0.66 SIM-O 的指标确立了 AR 波形空间零样本 TTS 的新基准。</p>
-            </div>
-        </div>
-        
-        <div class="paper-card">
-            <h2 class="paper-title">
-                <a href="https://arxiv.org/abs/2612.38581" target="_blank">ExpCritic: A Human-Aligned Judge Model for Speech Expressiveness via Bidirectional Synthetic Preference Augmentation</a>
-            </h2>
-            <div class="paper-meta">
-                <span class="tag category-tag">Text-to-Speech (Speech Expressiveness Evaluation & RL Post-Training)</span>
-                <strong>ID:</strong> <span class="tag">2612.38581</span>
-                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.38581.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
-                <strong>Authors:</strong> Runchuan Ye, Weiqin Li, Haoxu Wang, Bajian Xiang, Jiawei Jin, Cheng Wen, Han Zhao, Xiangang Li, Zhiyong Wu<br>
-                <div style="margin-top:5px"><span class="tag">Speech Expressiveness</span><span class="tag">Reward Model</span><span class="tag">Preference Learning</span><span class="tag">Synthetic Preference Augmentation</span><span class="tag">Audio LLM</span><span class="tag">GRPO</span><span class="tag">TTS Post-Training</span><span class="tag">Human Alignment</span></div>
-            </div>
-            <div class="summary-section">
-                <h2>核心痛点</h2>
-<ul>
-<li><strong>表现力对齐缺乏可靠奖励信号</strong>：现有 TTS 表达性生成依赖训练分布或预设条件信号（指令、风格控制、推理时引导），缺少来自听众直接反馈的对齐手段；RL 后训练虽已在情感控制、自然度、可懂度上有效，但要优化<strong>整体语音表现力</strong>，必须有与人类对齐的 judge 模型作为奖励。</li>
-<li><strong>现有通用方法不适合做表现力 judge</strong>：</li>
-<li>参考依赖指标（Ref.-based）需要匹配的目标音频，且受声学混淆因素干扰；</li>
-<li>无参考模型（UTMOS/DNSMOS 等）主要评估质量/自然度而非表现力；</li>
-<li>直接 prompt 通用 Audio LLM 灵活但<strong>对 prompt 敏感</strong>、与人类感知仅中等对齐；</li>
-<li>拟合绝对分数需大量人工标注；拆分子维度或从专有模型蒸馏会引入信息瓶颈/偏好漂移；</li>
-<li>已有表现力 judge 大多只用于数据过滤与候选选择，<strong>未被验证可作为 RL 奖励模型</strong>。</li>
-<li><strong>两大开放问题</strong>：能否自动构造表现力偏好对以增强人工标注、训练出可靠 judge？该 judge 能否作为 reward model 指导 RL 后训练？</li>
-</ul>
-<h2>方法创新</h2>
-<ol>
-<li><strong>双向合成偏好增强（Bidirectional Synthetic Preference Augmentation）</strong></li>
-<li>利用解耦的 TTS 架构（类似 CosyVoice 3）：<strong>LM 主导 delivery/表达方式，FM（flow-matching）模块主导音色</strong>。固定目标文本、对 LM 施加相反风格条件、保留原音频作为 FM 音色参考，即可在<strong>保持文本内容与说话人音色不变</strong>的前提下双向改写表现力。</li>
-<li>两个互补方向：<strong>flat → expressive</strong>（用 Qwen3-Omni-Instruct 类模型 caption 自然录音并关键词规则筛出朗读风语音，再用仅人工数据训练的 ExpCritic 打分取最低 5%，约 3 万条）与 <strong>expressive → flat</strong>（内部游戏角色语音、Emolia 真实语音、Emolia 高唤醒度 2–4 语音）。</li>
-<li>无需逐对人工标注即可生成“干净”的对比对；与人类听感的一致率达 <strong>90.83%</strong>。</li>
-<li><strong>混合偏好监督（Hybrid Preference Supervision）</strong></li>
-<li>人工标注分支：内部中文多说话人数据集，以 VoxCPM / CosyVoice 系列及内部 CosyVoice 3-like 模型同文本、近似音色合成，构成“合成 vs 合成”或“合成 vs 人类源”，让标注者选出更有表现力者，去平局后得 <strong>8,389 对</strong>。</li>
-<li>人工对 + 双向合成对合并为混合监督数据。</li>
-<li><strong>成对建模训练 judge</strong></li>
-<li>基于 <strong>MiMo-Audio-7B-Instruct</strong>，冻结基座 + <strong>LoRA + 线性奖励头</strong>，以 <strong>Bradley–Terry 损失</strong>学习 s+ &gt; s− 的相对序（pairwise preference），而非拟合绝对分。</li>
-<li><strong>下游 RL 后训练部署</strong></li>
-<li>将 ExpCritic 分数与内容奖励（content reward）组合作为 <strong>GRPO</strong> 的奖励信号，对 <strong>CosyVoice 3</strong> 做 post-training（含 reference model 与 KL 约束）。</li>
-</ol>
-<h2>实验结果</h2>
-<ul>
-<li><strong>主基准 EXPCRITIC-EVAL</strong>：AUC <strong>82.25%</strong>，比最强基线（Gemini 3.8 Flash 75.11%）高 <strong>+7.14%</strong>；显著优于 Audiobox（~70.3）、UTMOS 系列、DNSMOS、DeEAR、TTS-Prism-7B、SpeechJudge-BTRM 及多款开源/闭源 Audio LLM。</li>
-<li><strong>消融（Fig.1）</strong>：仅人工 PCC=0.447 / AUC 75.30%；仅合成 PCC=0.526 / AUC 76.52%；<strong>两者结合 PCC=0.604 / AUC 81.43%</strong>——既有高分段压缩、四分位重叠被消除，合成数据单独的散布较宽、方差也减少。</li>
-<li><strong>泛化性</strong>：在 AES-NS-CE 等感知评分任务（Content Enjoyment）上与人类评分相关性提升；跨相关感知基准可迁移。</li>
-<li><strong>RL 应用</strong>：在 SeedTTS-Eval 上对人类表现力胜率 <strong>59.2%–76.5%</strong>，同时内容准确率与说话人音色基本持平；在 CV3-Eval <strong>九种语言</strong>上均取得一致增益。</li>
-<li>额外提供了<strong>数据规模缩放（scaling）边界</strong>与<strong>跨模型可迁移性</strong>分析。</li>
-</ul>
-<h2>一句话评价</h2>
-<p>ExpCritic 用“LM 控表达、FM 控音色”的解耦 TTS 构造无需人工标注的双向对比偏好数据，配合 Bradley–Terry 成对训练，把表现力评估从“不可自动标注且 prompt 敏感”的困境中解放出来，并首次证明表现力 judge 可直接作为 GRPO 奖励模型带来 59%–77% 的人工胜率，是一篇从数据构造到 RL 落地闭环完整的实战型工作。</p>
-            </div>
-        </div>
-        
-        <div class="paper-card">
-            <h2 class="paper-title">
-                <a href="https://arxiv.org/abs/2612.38097" target="_blank">A Narrowband, Low-Delay Radio Autoencoder for Speech over HF Radio with Emergent Pilots</a>
-            </h2>
-            <div class="paper-meta">
-                <span class="tag category-tag">Neural Speech Communication / HF Radio Autoencoder</span>
-                <strong>ID:</strong> <span class="tag">2612.38097</span>
-                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.38097.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
-                <strong>Authors:</strong> David Rowe<br>
-                <div style="margin-top:5px"><span class="tag">HF radio</span><span class="tag">radio autoencoder</span><span class="tag">OFDM</span><span class="tag">emergent pilots</span><span class="tag">PAPR</span><span class="tag">low-delay speech communication</span></div>
-            </div>
-            <div class="summary-section">
-                <h2>核心痛点</h2>
-<ul>
-<li>HF 无线电语音通信依赖传统 DSP 与模拟 SSB/数字调制：需要导频、均衡、帧同步、FEC、交织等模块；在低 SNR 下导频开销和信道估计误差可带来约 3 dB 损失。</li>
-<li>传统方案常用数秒级交织器对抗 HF 信道，导致时延高，不利于 PTT 快速切换；OFDM 还存在高峰均功率比（PAPR）和占用带宽较宽的问题。</li>
-<li>RADE V1 已证明神经自编码器可替代 FEC、量化和交织等模块，但仍依赖经典 DSP 与导频进行相位估计；导频开销及低 SNR 下估计器性能偏离理想值造成约 3 dB 损失。此外，V1 为压低 PAPR 在训练中加入非线性，但实际中会引入带外互调噪声，使 99% 功率占用带宽受限于 COTS SSB 滤波器，PAPR 收益被削弱。</li>
-</ul>
-<h2>方法创新</h2>
-<ul>
-<li>提出 RADE V2：面向 HF 信道的窄带、低时延无线电自编码器，将信道均衡、帧同步、细定时与频偏补偿等经典 DSP 功能进一步吸收到神经编解码器中。</li>
-<li>输入为 21 维声码器特征：18 个 Bark 尺度倒谱系数、基音周期、清浊音参数和 1 个辅助数据元素；辅助数据以 BPSK 承载 25 bit/s 低速元数据。编码器输出连续值 QAM 符号，经 OFDM 发送；解码器恢复声码器特征并由 FARGAN 合成语音。</li>
-<li>设计时<strong>不插入导频或独特字（unique word）符号</strong>；细频偏、细定时、HF 信道相位失真和帧同步均由神经网络处理。经典 DSP 仅保留粗频偏估计、AGC、符号定时、DFT 等轻量模块。</li>
-<li>网络沿用 RADE V1 的 DenseNet 式 6 级 Conv+GRU 编解码结构；V2 隐维度 d=56（V1 为 80），解码器层宽 128（V1 为 96）。帧长 40 ms，每帧 2 个 OFDM 符号、14 个载波、28 个 QAM 符号；符号率 50 Hz，CP 4 ms，采样率 8 kHz。</li>
-<li>训练时使用复数形式 HF 衰落信道，并随机加入 ±2 Hz 频偏和 ±1 ms 定时偏移；训练序列长度 4 s，共 205 小时数据，200 epochs、batch size 512、Adam 优化器。</li>
-<li>损失函数在特征重构失真基础上加入峰值功率惩罚，并在训练环路中加入带通滤波器以适配 COTS SSB 发射机；移除了 V1 的训练非线性，从而同时控制 PAPR 和占用带宽。</li>
-<li>分析发现训练后波形出现<strong>涌现导频（emergent pilots）</strong>：相位参考集中在每帧少数符号上；辅助数据由学习到的频域扩频码编码；弱边缘载波类似预留音（reserved tones）用于控制 PAPR。</li>
-</ul>
-<h2>实验结果</h2>
-<ul>
-<li>在 AWGN 和多径信道低 SNR 条件下，相比 RADE V1 获得约 3 dB 增益。</li>
-<li>在仿真和真实 HF 无线电信道中，输出语音可懂度比现有模拟无线电系统高约 10 dB，并比 RADE V1 提升约 3 dB。</li>
-<li>PAPR 仅约 3.5 dB，优于压缩模拟 SSB 的 6–8 dB；99% 功率占用带宽仅 820 Hz，约为模拟 SSB 的三分之一。</li>
-<li>40 ms 短帧带来低算法时延和自然快速的 PTT 切换能力；高 SNR 损失不劣于 RADE V1。</li>
-</ul>
-<h2>一句话评价</h2>
-<p>RADE V2 证明了神经自编码器可以吸收 HF 调制解调中的大部分经典 DSP，并通过“涌现导频”和联合 PAPR/带宽训练实现窄带、低时延、低 PAPR 的鲁棒 HF 语音通信，是端到端神经无线电系统设计的重要进展。</p>
-            </div>
-        </div>
-        
-        <div class="paper-card">
-            <h2 class="paper-title">
-                <a href="https://arxiv.org/abs/2612.37829" target="_blank">Adapting Pretrained ASR Models for Brain-to-Text Decoding</a>
-            </h2>
-            <div class="paper-meta">
-                <span class="tag category-tag">Brain-to-Text Decoding / Intracortical Brain-Computer Interfaces</span>
-                <strong>ID:</strong> <span class="tag">2612.37829</span>
-                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.37829.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
-                <strong>Authors:</strong> Joseph T. Costello, Prateeksunder C. Pinchi, Matthew S. Willsey<br>
-                <div style="margin-top:5px"><span class="tag">Brain-to-Text Decoding</span><span class="tag">Intracortical Brain-Computer Interface</span><span class="tag">Whisper</span><span class="tag">ASR Domain Adaptation</span><span class="tag">Neural-Audio Contrastive Learning</span><span class="tag">CTC</span><span class="tag">Language Model Rescoring</span></div>
-            </div>
-            <div class="summary-section">
-                <h1>论文总结：Adapting Pretrained ASR Models for Brain-to-Text Decoding</h1>
+                <h1>SherryOmni 论文关键信息总结</h1>
 <h2>核心痛点</h2>
 <ul>
-<li>现有侵入式脑到文本解码多采用级联式方案：音素解码器 + n-gram 语言模型 + LLM 重排。该方案依赖中间音素表示，各组件分开训练，并未直接针对词级预测联合优化，可能限制性能与泛化能力。</li>
-<li>端到端直接预测文本有潜力，但神经数据规模有限，需要有效利用大规模自动语音识别（ASR）预训练。</li>
-<li>候选句重排通常使用纯文本 LLM，无法利用产生该句子的神经活动信息。</li>
+<li>语音对话模型需要在不重训大语言模型的情况下适配语音接口，并在单张96GB GPU上同时完成训练与部署。</li>
+<li>早期版本能转写却不能正确选择回应（如「¿Cómo te llamas?」被误当成自我介绍），说明语音识别与响应选择之间存在鸿沟。</li>
+<li>流式语音合成、打断/轮流发言、短话语、推理努力与量化部署均存在敏感性。</li>
 </ul>
 <h2>方法创新</h2>
 <ul>
-<li>提出 Whisper-NEURAL：将 Whisper small（244M 参数，119M 可训练）音频编码器-解码器 ASR 模型适配到颅内神经特征输入。</li>
-<li>将 Whisper 的频谱图与两层卷积前端替换为单层线性 patch embedding：每 20 ms 将 14 个 20 ms 神经 bin（280 ms）投影为一个 encoder 输入向量；后续调参改为 4 个 20 ms bin。</li>
-<li>微调前端、encoder 与 decoder cross-attention 层，decoder 其余权重冻结；主损失为 token 级交叉熵 L_CE。</li>
-<li>引入两个辅助目标：</li>
-<li>神经-音频对比损失：用 Kokoro TTS 从训练句转录合成音频，经预训练 Whisper 音频 encoder 得到音频词嵌入；训练单独 encoder head 预测词时间，并平均神经 latent 得到神经词嵌入；用 InfoNCE 对齐，负样本数为 16。</li>
-<li>音素 CTC 损失：在 encoder 中间层加两层 MLP 音素头，以 CTC 损失训练，增强音素表示。</li>
-<li>总训练目标：L = L_CE + λ_CTC L_CTC + λ_contrast L_contrast。</li>
-<li>推理时，Whisper-NEURAL decoder 通过 beam search 生成 20 个候选句；若带 CTC 头，则用 decoder log 概率与候选句音素 CTC log-likelihood 的加权和重排，并对 5-gram 词典中的多发音做边缘化。</li>
-<li>将 Whisper-NEURAL decoder 作为神经条件语言模型，对级联解码器候选句重排；可结合 OPT-6.7B 或 Qwen3.5-4B 分数及词数惩罚，并支持最多 5 个级联解码器集成。</li>
-</ul>
-<h2>实验设置与结果</h2>
-<ul>
-<li>数据集：BrainGate2 参与者 T15（256 电极）与 T12（128 电极，两个 6v 阵列）；句子主要来自 Switchboard；每 20 ms bin 计算阈值穿越与 spike-band power；每位参与者单独训练模型；最后 10% 训练日 trial 用于模型选择；WER 在公共验证集报告。</li>
-<li>与 transformer 级联基线比较：Whisper-NEURAL 在 T15 上 WER 为 6.7%，T12 为 13.5%；级联基线分别为 7.1% 与 17.6%。二者均使用 90% 公开训练数据。</li>
-<li>消融显示：随机初始化 encoder 仅用交叉熵损失时 WER 很高；音频预训练初始化显著降低 WER；神经-音频对比损失与音素 CTC 辅助损失组合取得最佳 WER。</li>
-<li>数据缩放：随训练天数增加，级联与 Whisper-NEURAL 均呈类似改善趋势；论文还提出“Cascaded, Whisper pretrained encoder”变体。</li>
-<li>神经条件 LM 重排：在 T15 上，级联候选句原本 WER 7.1%，Whisper-NEURAL 重排降至 5.4%；OPT-6.7B 重排为 6.3%，Qwen3.5-4B 为 6.6%；Whisper-NEURAL 参数量比 OPT 少 27 倍。Whisper-NEURAL 与 OPT 结合达到 5.2% WER，79.0% 句子完全正确。</li>
-<li>集成实验：5 个级联解码器集成后 WER 从 5.2% 降至 Whisper-NEURAL 重排的 4.2%；OPT 单独为 4.7%；OPT 与 Whisper-NEURAL 结合进一步降至 3.8%。</li>
-<li>词级困惑度：OPT-6.7B 为 82，Whisper-NEURAL 为 1.7，约降低 5.6 bits/word，说明神经上下文显著缩小可能词集合。</li>
-<li>后续调参：调整学习率、损失权重、输入时间窗为 4 个 20 ms bin，并使用 100% 训练数据后，Whisper-NEURAL 在 T15 公共验证集与测试集分别达到 5.08% 与 5.67% WER。</li>
-</ul>
-<h2>一句话评价</h2>
-<p>该工作系统展示了如何将大规模音频预训练 Whisper 迁移至侵入式脑到文本解码，通过神经-音频对比对齐与音素 CTC 辅助目标，在不依赖显式中间音素层的情况下达到或超过级联基线，并证明神经条件解码器作为重排语言模型可显著利用神经证据降低 WER，具有计算高效与临床转化潜力；但结果仍属初步，主要在 T15/T12 上验证，仍需更多参与者与在线实时场景评估。</p>
-            </div>
-        </div>
-        
-        <div class="paper-card">
-            <h2 class="paper-title">
-                <a href="https://arxiv.org/abs/2612.38790" target="_blank">Caesura 1.3: Adapting Conversational Text-to-Speech to Kazakh, Russian, and Code-Switched Speech</a>
-            </h2>
-            <div class="paper-meta">
-                <span class="tag category-tag">Text-to-Speech</span>
-                <strong>ID:</strong> <span class="tag">2612.38790</span>
-                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.38790.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
-                <strong>Authors:</strong> Bagzhan Karl, Alizhan Karl<br>
-                <div style="margin-top:5px"><span class="tag">Conversational Text-to-Speech</span><span class="tag">Kazakh TTS</span><span class="tag">Russian TTS</span><span class="tag">Code-Switching</span><span class="tag">Multilingual TTS</span><span class="tag">Speech Language Model</span><span class="tag">Prosody Control</span><span class="tag">Emotion Control</span></div>
-            </div>
-            <div class="summary-section">
-                <h2>核心痛点</h2>
-<ul>
-<li>现有多语言 TTS 的哈萨克语数据少且以朗读为主，俄语数据虽多但多为独白，缺少面向客服和助手场景的<strong>对话式、带填充词与停顿、支持哈萨克语-俄语语码转换</strong>的语音合成能力。</li>
-<li>直接在英语对话模型上扩展哈萨克语/俄语时，需解决西里尔文本分词效率低、缺少音素资源、语言混合、情感与韵律控制等问题，同时避免改变模型架构。</li>
-<li>自动指标难以反映母语者对自然度的真实感受，尤其俄语和英语自然度存在明显短板。</li>
-</ul>
-<h2>方法创新</h2>
-<ul>
-<li><strong>架构不变的多语言适配</strong>：从英语 Caesura 0.3 权重出发，仅修改文本侧：在 GPT-2 词表后追加 8000 个西里尔 BPE token；用西里尔字母直接作为音素符号；在文本首位置加入语言标签。</li>
-<li><strong>语码转换友好分词</strong>：西里尔词走新增 BPE，英语词、数字和标点保留 GPT-2 tokenization，混合哈萨克语-俄语文本无需切换。</li>
-<li><strong>对话式数据配方</strong>：使用 697.9 小时两人播客对话作为哈萨克语核心数据；俄语使用在线视频独白数据；总混合数据 2003.8 小时。</li>
-<li><strong>引导控制</strong>：推理时联合使用文本引导和“manner level”引导，公式为 ℓ=c+(g_lvl−1)(c−u)+(g_txt−1)(c−a)，分别控制内容和活跃程度。</li>
-<li><strong>停顿标签与语气控制</strong>：通过强制对齐学习 ~、|、^ 三类停顿标签；研究推理支持 [short pause]、[pause]、[long pause] 和 SSML <break>。</li>
-<li><strong>模型自生成填充词数据</strong>：对无逐字转写的哈萨克语/俄语，用规则写入填充词，再由多语言基座模型生成 take，经 WER 与 UTMOS 筛选后用于学习活跃度控制。</li>
-<li><strong>版本 1.3 情感控制</strong>：增加 93.8 小时表演式情感语音，并在文本前加入 happy、sad、angry、surprised、fearful 等情感标记；无标记时模型可从词义推断情感。</li>
+<li>连续语音接口：使用 Cohere Transcribe 2.0 的 FastConformer 编码器（48层、1280维、名义12.5Hz），在每层注意力QKVO加入rank-8低秩残差（192个残差，3,932,160参数）；连续状态两帧拼接后经SwiGLU投影器（RMSNorm+门控，11,016,192参数）映射为语音嵌入，替换Qwen4-35B-A3B prefill中的音频占位符。第一阶段可训练参数合计14,948,352，语言骨干冻结（但此前已有适配）。转录解码器与CTC预测不作为语言模型输入。</li>
+<li>两阶段训练：① LibriSpeech train-clean-100 采样24,000条英文录音做转写对齐，教师强制CE，6,000次AdamW更新，投影器/低秩残差学习率2e-4/2e-5，峰值77.21GiB，约19,919.58秒、EUR13.83；② 教师前缀分布匹配：冻结编码器仅训投影器，同一Qwen4作文本教师和音频学生，贪心扩展低努力文本前缀，最多64个位置最小化top-128 Jensen-Shannon目标（温度1.2），得到S64/S320检查点。</li>
+<li>流式与打断：vLLM-Omni双worker原型中，Qwen4输出可见答案前缀，SherryTalker复用Qwen3-Omni的Talker与Code2Wav（16码本、24kHz、6种说话人向量）合成语音；客户端有界音频队列，语音门控触发取消与清空，turn ID防止迟到chunk进入新响应。系统可重叠采集与播放，但Qwen4尚不能解释输入流来决定继续/让出/修改回答。</li>
 </ul>
 <h2>实验结果</h2>
 <ul>
-<li>版本 1.2 从英语权重微调，使用 2003.8 小时语音，其中 697.9 小时为哈萨克语播客对话，约 18.1 GPU 小时完成。</li>
-<li>在留出数据上，识别器对合成语音的理解程度接近真实录音；混合文本字符错误率为 0.015；G.711 电话线路对合成语音的影响与对真实语音的影响相近。</li>
-<li>母语者评分：哈萨克语 3.59/5，ElevenLabs 为 3.99，OpenAI 为 1.92；但俄语仅 2.26，英语仅 2.08，自动指标未体现该差距。</li>
-<li>文本引导可将英语词错误减少一半以上，但会移除填充词和停顿；level 引导能恢复填充词但不能恢复停顿；停顿标签可生成接近请求长度的静音。</li>
-<li>模型自生成填充词 take 在哈萨克语和俄语中提供较弱的活跃度控制。</li>
-<li>版本 1.3 增加 93.8 小时情感语音后，分类器在哈萨克语中更常听到预期情感，俄语中部分有效，俄语疑问句语调上升。</li>
-<li>短而干净的提示即可较准确地克隆未见说话人；模型可在无声音提示下生成新声音。</li>
-<li>运行效率：单张 A10G 上约 0.73× 实时，0.44 秒后开始流式输出。</li>
-<li>未奏效方向：自动奖励偏好优化、训练目标增强、教模型笑声。</li>
+<li>低推理努力首个BF16运行在native vLLM-Omni中：BBH 938/1,000、OpenBookQA 418/455、MMSU 234/300；273条西班牙银行请求语音分类正确262条、文本263条。</li>
+<li>融合前保持文本与音频顺序使BBH从771提升到933（同权重）；仅改变顺序造成16.2个百分点差异。NVFP4相对BF16存储降54.4%，但BBH为920/1,000 vs 937/1,000。</li>
+<li>短话语仍困难；低推理努力改善两个短探针，但文本完成中位时间从183 ms升至580 ms。三个脚本化浏览器轮次中，播放于语音结束后1.39–2.41秒开始。八个合成天气请求中功能选择由4正确升至8正确，7个城市精确匹配。作者强调这些是诊断性结果，不建立广泛收益。</li>
+<li>配对评估报告accuracy与conditional retention；OBQA上S320保留411/439个文本成功并新增5个音频独有成功，净差23掩盖28个丢失答案。声学速率上，12.5Hz最终验证CE更低（0.1090 vs 0.1229）但BBH少2、OBQA少8，故保留6.25Hz。</li>
 </ul>
 <h2>一句话评价</h2>
-<p>这是一项工程性很强的多语言对话 TTS 迁移报告：以极小架构改动和约 18.1 GPU 小时将英语对话式 TTS 扩展到哈萨克语、俄语及语码转换语音，哈萨克语自然度接近商用系统，但俄语和英语自然度仍是明显短板。</p>
+<ul>
+<li>SherryOmni以约14.95M可训练语音接口参数在单张96GB GPU上适配冻结Qwen4-35B-A3B，验证了连续语音对话的可行性与部署敏感性，但当前证据多为诊断性，尚不足以证明广泛能力提升。</li>
+</ul>
             </div>
         </div>
         
         <div class="paper-card">
             <h2 class="paper-title">
-                <a href="https://arxiv.org/abs/2612.38500" target="_blank">Imagining: Text-Only Training for Streaming Omni-Modal Interaction</a>
+                <a href="https://arxiv.org/abs/2612.40516" target="_blank">Zero-Shot Pronunciation Assessment Using Pre-trained Spoken Language Models</a>
             </h2>
             <div class="paper-meta">
-                <span class="tag category-tag">Streaming Omni-Modal Interaction / Multimodal LLM Post-Training</span>
-                <strong>ID:</strong> <span class="tag">2612.38500</span>
-                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.38500.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
-                <strong>Authors:</strong> Haolin He, Zheqi Dai, Yuan Feng, Kexin Huang, Yudi Shi, Qi Chen, Dongchao Yang, Ziyue Jiang, Qize Yang, Hangrui Hu, Yunfei Chu, Qiuqiang Kong<br>
-                <div style="margin-top:5px"><span class="tag">Streaming Omni-Modal Interaction</span><span class="tag">Text-Only Training</span><span class="tag">Omni-Modal LLM</span><span class="tag">Proactive Response</span><span class="tag">Silence Prediction</span><span class="tag">Data Synthesis</span></div>
+                <span class="tag category-tag">Unknown</span>
+                <strong>ID:</strong> <span class="tag">2612.40516</span>
+                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.40516.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
+                <strong>Authors:</strong> Pei Chin Tsai, Liang-Hsuan Tseng, Hung-yi Lee<br>
+                <div style="margin-top:5px"></div>
             </div>
             <div class="summary-section">
                 <h2>核心痛点</h2>
-<p>流式全模态交互模型（SOIM）需要逐块处理音频、视频、音视频或文本输入，并在每个 1 秒块后决定“回复”还是“[silence]”。要让模型学会长时间等待、在合适时机主动回复，甚至对同一用户请求多次回复，需要大量带有精确时间标注的流式数据。音频流数据较易合成，但视频和音视频流数据获取困难：需要从海量视频中定位稀有事件，并为请求和回复标注精确时间戳；长视频合成成本高且容易出现视觉伪影、事件缺失或提前结束等问题。</p>
+<p>发音评估对第二语言学习很重要，但 spoken language models（SLMs）是否能提供无需训练（training-free）的发音质量信号尚不清楚。现有 SLM 评估主要依赖似然探测，如 sWUGGY、sBLIMP 和 StoryCloze，或者关注噪声、说话人、房间声学等声学因素，尚未系统检验其似然信号能否用于判断非母语者发音质量。传统发音评估或级联 ASR+LLM+TTS 流程存在文本瓶颈，可能丢失重音、语调、韵律等副语言信息；而 SLM 端到端在声学域工作，具备保留这些信息的潜力。</p>
 <h2>方法创新</h2>
-<p>论文提出 <strong>Imagining</strong>，一种仅用文本训练流式全模态交互的方法。其核心假设是：模型“何时回复、如何回复”的决策能力对多模态感知的依赖较弱，主要取决于如何基于已感知内容做决策，因此可以从文本中学习并迁移到真实视频/音频流。</p>
-<p>具体流程：
-- 用任务卡（Task Card）指定目标技能、模态、提问时机、回复格式、时长范围和回复次数范围；
-- 从独立语料随机抽取英文段落，为场景或活动提供多样性；
-- 由 LLM 一次性生成逐秒的文本描述、用户请求、助手回复或 <code>[silence]</code> 标记；
-- 在 Qwen3-Omni 的语言组件上进行监督微调。训练时通过系统提示中的 <code>Text-Only Imagination</code> 指令，让模型从 <code>[Video-Only]</code>、<code>[Audio-Visual]</code>、<code>[Text]</code> 描述中“想象”多模态流；
-- 推理时移除该训练指令，保留共享系统提示，由原始冻结的视觉/音频编码器处理真实视频帧和音频，并以 <code>&lt;|video_pad|&gt;</code>、<code>&lt;|audio_pad|&gt;</code> 特征交错输入。</p>
-<p>训练采用 ChatML 格式，每轮对应 1 秒；助手输出为实际回复或 <code>[silence]</code>。该设计将 turn-based Qwen3-Omni 转换为流式交互模型，同时避免直接采集/标注大规模音视频流数据。</p>
-<h2>训练数据</h2>
-<p>论文设计了 72 张任务卡，每张生成 500 条对话，共 36,000 条纯文本对话。任务卡技能定义参考六个流式视频/音视频交互基准的子任务类型，但不使用具体基准样例，以降低数据泄漏风险。数据生成后进行格式验证，检查回复格式和回复数量等。</p>
+<p>本文提出一个零样本、无需对齐、无需微调的 SLM 发音评估探测框架：将语音输入不同预训练 SLM，以模型对语音 token 的平均交叉熵损失/负对数似然，即 log perplexity，作为每句话的发音评分；对 Flow-SLM 的连续声学流则使用平均 flow-matching loss 作为同类置信度分数。随后将模型分数与人工标注的 accuracy、fluency、prosody 分数计算 Pearson 相关系数（PCC）。作者强调，理想情况下模型损失越低，人工评分越高，因此负相关表示模型具有正面的评估能力。</p>
+<p>实验对四类 SLM 家族进行 head-to-head、training-free 比较：GSLM、TWIST、TASLM、Flow-SLM，并从 tokenizer 设计、文本辅助表示、非语言/副语言特征保留、预训练数据分布等架构层面提出解释性假设。使用 Speechocean762 数据集，共 5000 条音频；因说话人 1076 的样本损坏，实际使用 4980/5000 样本和 249/250 说话人。完整性维度因标注存在 ceiling effect 未纳入。</p>
 <h2>实验结果</h2>
-<p>模型在六个流式交互基准中的五个上优于四个开源 SOIM 基线（MiniCPM-o 4.5、Gander、Realtime-Venus-Omni、Sage-Interaction）：
-- StreamingBench：71.16
-- ProactiveVideoQA：36.11
-- OmniPro：22.69
-- OVO-Bench：69.16
-- ODV-Bench：57.14</p>
-<p>在 OVBench 上未居首，Sage-Interaction 排名第一。总体而言，仅用文本训练即可显著提升 turn-based 全模态模型的流式决策与主动回复能力。</p>
+<p>在 Speechocean762 上，TASLM 与 TWIST 表现相对最好：TASLM 的 PCC 为 ACC -0.28、FLU -0.35、PRO -0.34；TWIST 为 ACC -0.29、FLU -0.25、PRO -0.27。Flow-SLMsemantic 次之，PCC 为 -0.19、-0.14、-0.16。GSLM 几乎无有效相关性，PCC 为 0.05、0.07、0.06。Flow-SLMacoustic 的实验结果为 0.23、0.26、0.23，但文中指出其相关性趋势持续方向错误，因此不能视为有效正向评估能力。</p>
+<p>作者认为，TASLM 和 TWIST 都引入文本辅助表示，可能带来优势；GSLM 可能因架构未充分保留非语义声学特征而表现差。总体而言，当前 SLM 的零样本 PCC 仍显著低于 state-of-the-art 发音评估方法，但部分模型确实表现出对发音质量的中等敏感性，说明预训练 SLM 中存在可用于 L2 发音评估的信号。</p>
 <h2>一句话评价</h2>
-<p>Imagining 抓住“流式交互的关键在于决策时机而非感知本身”这一核心洞察，用纯文本合成数据高效训练流式全模态交互模型，为缺乏精确时间标注音视频流数据的场景提供了可扩展的训练范式。</p>
-            </div>
-        </div>
-        
-        <div class="paper-card">
-            <h2 class="paper-title">
-                <a href="https://arxiv.org/abs/2612.37858" target="_blank">SIMAP: A Large-Scale Sample-Based Instrument Dataset</a>
-            </h2>
-            <div class="paper-meta">
-                <span class="tag category-tag">Music Information Retrieval / Audio Dataset</span>
-                <strong>ID:</strong> <span class="tag">2612.37858</span>
-                <a href="https://cdn.jsdelivr.net/gh/Sprout-Lee/daily-paper-reading@main/pdfs/2612.37858.pdf" target="_blank" class="tag" style="background:#e74c3c; color:white; text-decoration:none;">📄 Local PDF</a><br>
-                <strong>Authors:</strong> Haokun Tian, Stefan Lattner, Charalampos Saitis<br>
-                <div style="margin-top:5px"><span class="tag">sample-based instrument dataset</span><span class="tag">timbre</span><span class="tag">audio synthesis</span><span class="tag">MIDI</span><span class="tag">SoundFont</span><span class="tag">SFZ</span><span class="tag">instrument retrieval</span></div>
-            </div>
-            <div class="summary-section">
-                <h1>SIMAP 论文总结</h1>
-<h2>核心痛点</h2>
-<ul>
-<li>声学乐器数据集真实但采集成本高、难以扩展；全合成数据集易扩展但音色与真实音乐差异较大。</li>
-<li>NSynth、Slakh2100 等基于采样乐器渲染的数据集只发布渲染音频，底层商业采样乐器不可自由复用，用户无法用新的 MIDI、不同时长或力度重新渲染。</li>
-<li>MIDI 主要描述音符、时间和力度，不描述音色；General MIDI 仅标准化 128 种乐器与 47 种打击乐，远不足以覆盖真实音色多样性。</li>
-<li>因此需要大规模、可重分发、可 MIDI 控制、可即时合成的采样乐器数据集及配套基础设施。</li>
-</ul>
-<h2>方法创新</h2>
-<ul>
-<li>提出 SIMAP：从 Musical Artifacts 社区平台 7,087 个文件、1,253 名用户收集并经过滤和去重，得到 97,494 个可重分发采样乐器及文本标签；支持 SoundFont SF2/SF3 与 SFZ 格式，一个乐器定义为一个 SoundFont preset 或一个 SFZ 文件。</li>
-<li>提供统一 Python 合成接口与更新后的底层合成引擎绑定，支持 SoundFont 和 SFZ；配套 PyTorch dataloader 可在常见训练设置中实时渲染音符。</li>
-<li>提供每个乐器及其每个 sounding layer 的元数据，说明使用哪个样本以及如何操控；发布 train/validation/test 划分，避免同一音频样本同时出现在训练和评估数据中。</li>
-<li>构建三个精选子集：General MIDI 4,212 个、Verified Label 6,904 个、World Instrument 128 个。</li>
-<li>提供基于 LAION-CLAP 的音频与文本乐器检索，便于浏览语料库。</li>
-<li>许可证方面：非 AI 用途保留上传者声明许可；AI 训练仅限非商业研究，并需与 Musical Artifacts 平台达成协议。</li>
-</ul>
-<h2>实验与结果</h2>
-<ul>
-<li>数据覆盖比较：将 SIMAP 渲染样本与 RWC Instruments Database、NSynth、Synth1B1、FSD50K 比较，通过各数据集覆盖其他数据集的程度评估；SIMAP 对 NSynth、Synth1B1、FSD50K 的覆盖率排名第一，对 RWC Instruments Database 排名第二。</li>
-<li>下游乐器身份学习：使用相同训练配方，仅改变训练数据集为 SIMAP 或 NSynth；在未见过的 RWC Instruments Database 数据上做 same-instrument retrieval，SIMAP 训练模型 mAP 为 20.5%，NSynth 训练模型为 15.4%，显示 SIMAP 带来更好的泛化。</li>
-<li>合成接口可高效 on-the-fly 渲染音频样本，支持模型训练中的即时合成。</li>
-</ul>
-<h2>一句话评价</h2>
-<p>SIMAP 通过开放大规模采样乐器本体并提供统一合成与检索基础设施，填补了只给渲染音频、不给可复用乐器的空白，并在跨数据集覆盖和乐器检索泛化上显示出优势；其 MIDI 表示局限与许可限制仍是边界。</p>
+<p>这是一篇探索性、无训练成本的 SLM 发音评估基准研究：它证明了部分 SLM 的似然信号与人工发音评分存在中等相关性，但也显示当前零样本 SLM 仍远未达到实用发音评估系统的水平，并提示副语言特征保留与预训练数据分布是关键影响因素。</p>
             </div>
         </div>
         
